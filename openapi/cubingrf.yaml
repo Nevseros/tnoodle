@@ -1,0 +1,260 @@
+openapi: 3.1.0
+info:
+    title: CubingRF TNoodle API
+    description: Authentication, competition rounds and scramble program policy exposed by cubingrf.org
+    version: 1.0.0
+servers:
+    - url: 'https://cubingrf.org'
+paths:
+    /api/tnoodle/me:
+        get:
+            summary: Show information about the authenticated user
+            operationId: getMe
+            security:
+                - bearerAuth:
+                      - "manage_competitions"
+            responses:
+                '200':
+                    description: The authenticated user
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ProviderMeResponse'
+    /api/tnoodle/scramble-program:
+        get:
+            summary: Show information about the scramble program permitted by cubingrf.org
+            operationId: getScrambleProgram
+            responses:
+                '200':
+                    description: Scramble program policy
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ProviderScrambleProgram'
+    /api/tnoodle/competitions:
+        get:
+            summary: Get competitions managed by the authenticated user
+            operationId: getCompetitions
+            security:
+                - bearerAuth:
+                      - "manage_competitions"
+            parameters:
+                - in: query
+                  name: managed_by_me
+                  schema:
+                      type: boolean
+                - in: query
+                  name: start
+                  schema:
+                      type: string
+                      format: date
+            responses:
+                '200':
+                    description: Managed competitions
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ProviderCompetitionsResponse'
+    /api/tnoodle/competitions/{competitionId}/rounds:
+        get:
+            summary: Retrieve rounds configured for a competition
+            operationId: getCompetitionRounds
+            security:
+                - bearerAuth:
+                      - "manage_competitions"
+            parameters:
+                - in: path
+                  name: competitionId
+                  schema:
+                      type: string
+                  required: true
+            responses:
+                '200':
+                    description: Competition rounds in cubingrf.org format
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ProviderCompetitionRoundsResponse'
+components:
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+    schemas:
+        ProviderUser:
+            type: object
+            required:
+                - id
+                - name
+                - email
+                - wca_id
+                - rsf_id
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                email:
+                    type: string
+                    format: email
+                wca_id:
+                    type: string
+                    nullable: true
+                rsf_id:
+                    type: string
+                    nullable: true
+        ProviderMeResponse:
+            type: object
+            required:
+                - user
+            properties:
+                user:
+                    $ref: '#/components/schemas/ProviderUser'
+        ScrambleProgramVersion:
+            type: object
+            required:
+                - name
+                - information
+                - download
+            properties:
+                name:
+                    type: string
+                information:
+                    type: string
+                    format: uri
+                download:
+                    type: string
+                    format: uri
+        ProviderScrambleProgram:
+            type: object
+            required:
+                - current
+                - allowed
+                - public_key_bytes
+                - history
+            properties:
+                current:
+                    $ref: '#/components/schemas/ScrambleProgramVersion'
+                allowed:
+                    type: array
+                    items:
+                        type: string
+                public_key_bytes:
+                    type: string
+                    format: byte
+                history:
+                    type: array
+                    items:
+                        type: string
+        ProviderCompetition:
+            type: object
+            required:
+                - id
+                - name
+                - start_date
+                - end_date
+                - status
+                - type
+                - rounds_count
+                - official
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                start_date:
+                    type: string
+                    nullable: true
+                end_date:
+                    type: string
+                    nullable: true
+                status:
+                    type: integer
+                type:
+                    type: string
+                    const: rsf
+                rounds_count:
+                    type: integer
+                official:
+                    type: boolean
+        ProviderCompetitionsResponse:
+            type: object
+            required:
+                - competitions
+            properties:
+                competitions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ProviderCompetition'
+        ProviderRound:
+            type: object
+            required:
+                - id
+                - event_code
+                - round_number
+                - format
+                - scramble_set_count
+                - groups_number
+                - is_dual
+                - time_limit
+                - cumulative_time_limit
+                - cutoff
+            properties:
+                id:
+                    type: string
+                event_code:
+                    type: string
+                round_number:
+                    type: integer
+                format:
+                    type: string
+                scramble_set_count:
+                    type: integer
+                groups_number:
+                    type: integer
+                is_dual:
+                    type: boolean
+                time_limit:
+                    type: integer
+                    nullable: true
+                cumulative_time_limit:
+                    type: integer
+                    nullable: true
+                cutoff:
+                    type: integer
+                    nullable: true
+        ProviderEvent:
+            type: object
+            required:
+                - id
+                - name
+                - rounds
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                rounds:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ProviderRound'
+        ProviderCompetitionRoundsResponse:
+            type: object
+            required:
+                - competition
+                - events
+                - persons
+                - official
+            properties:
+                competition:
+                    $ref: '#/components/schemas/ProviderCompetition'
+                events:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ProviderEvent'
+                persons:
+                    type: array
+                    items:
+                        type: object
+                official:
+                    type: boolean

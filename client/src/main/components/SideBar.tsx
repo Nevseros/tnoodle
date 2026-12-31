@@ -7,6 +7,7 @@ import type RootState from "../model/RootState";
 import {
     addCachedObject,
     setIsManualSelection,
+    setIsOfficialCompetition,
 } from "../redux/slice/InformationSlice";
 import {
     setBestMbldAttempt,
@@ -22,12 +23,18 @@ import {
 } from "../util/query.param.util";
 import { defaultWcif } from "../util/wcif.util";
 import "./SideBar.css";
-import type { Wcif } from "../api/wca.schemas";
+import type { Wcif } from "../api/cubingrf.schemas";
 import { setShowColorPicker } from "../redux/slice/SettingsSlice";
-import type { CompetitionSummary, User } from "../api/wca.schemas";
+import type { CompetitionSummary, User } from "../api/cubingrf.schemas";
 import { useAuth } from "react-oidc-context";
-import { loginWithMode } from "../api/wca.oidc";
-import { client as wcaClient, configure } from "../api/wca";
+import { loginWithMode } from "../api/cubingrf.oidc";
+import {
+    configure,
+    getCompetitions as fetchCompetitions,
+    getMe as fetchMe,
+    isCompetitionOfficial,
+    loadWcif,
+} from "../api/cubingrf";
 
 const SideBar = () => {
     const [loadingUser, setLoadingUser] = useState(false);
@@ -75,30 +82,20 @@ const SideBar = () => {
             return;
         }
 
-        const wcaToken = oidcAuth.user?.access_token;
-        configure({ auth: { bearer: wcaToken } });
+        configure({ bearer: oidcAuth.user?.access_token });
 
         if (!me) {
             setLoadingUser(true);
 
-            wcaClient
-                .getMe()
+            fetchMe()
                 .then((response) => setMe(response.me))
                 .finally(() => setLoadingUser(false));
         }
 
         if (!upcomingCompetitions) {
-            const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
             setLoadingCompetitions(true);
 
-            wcaClient
-                .getCompetitions({
-                    query: {
-                        managed_by_me: true,
-                        start: oneWeekAgo.toISOString(),
-                        sort: "start_date",
-                    },
-                })
+            fetchCompetitions()
                 .then((response) => setUpcomingCompetitions(response))
                 .finally(() => setLoadingCompetitions(false));
         }
@@ -135,6 +132,7 @@ const SideBar = () => {
 
     const handleManualSelection = () => {
         dispatch(setIsManualSelection(true));
+        dispatch(setIsOfficialCompetition(false));
         dispatch(setWcif({ ...defaultWcif }));
         dispatch(setBestMbldAttempt());
         dispatch(setCompetitionName(getDefaultCompetitionName()));
@@ -189,8 +187,9 @@ const SideBar = () => {
     );
 
     const updateWcif = useCallback(
-        (wcif: Wcif) => {
+        (wcif: Wcif, official: boolean) => {
             dispatch(setIsManualSelection(false));
+            dispatch(setIsOfficialCompetition(official));
             dispatch(setWcif(wcif));
             dispatch(setFileZip());
         },
@@ -214,7 +213,10 @@ const SideBar = () => {
                 !!cachedObject &&
                 cachedObject.wcif.formatVersion === backendWcifVersion
             ) {
-                updateWcif(cachedObject.wcif);
+                updateWcif(
+                    cachedObject.wcif,
+                    isCompetitionOfficial(competitionId),
+                );
 
                 let cachedSuggestedFmcTranslations =
                     cachedObject.suggestedFmcTranslations;
@@ -225,29 +227,22 @@ const SideBar = () => {
                 let cachedBestMbldAttempt = cachedObject.bestMbldAttempt;
                 dispatch(setBestMbldAttempt(cachedBestMbldAttempt));
             } else if (!!backendWcifVersion) {
-                const wcaToken = oidcAuth.user?.access_token;
-                configure({ auth: { bearer: wcaToken } });
+                configure({ bearer: oidcAuth.user?.access_token });
 
                 setLoadingCompetitionInfo(true);
 
-                wcaClient
-                    .getWcif({
-                        path: {
-                            competitionId,
-                            formatVersion: backendWcifVersion,
-                        },
-                    })
-                    .then((response) => {
-                        updateWcif(response);
+                loadWcif(competitionId)
+                    .then(({ wcif, official }) => {
+                        updateWcif(wcif, official);
                         dispatch(
                             addCachedObject({
                                 competitionId,
                                 identifier: "wcif",
-                                object: response,
+                                object: wcif,
                             }),
                         );
-                        getAndCacheSuggestedFmcTranslations(response);
-                        getAndCacheBestMbldAttempt(response);
+                        getAndCacheSuggestedFmcTranslations(wcif);
+                        getAndCacheBestMbldAttempt(wcif);
                     })
                     .finally(() => setLoadingCompetitionInfo(false));
             }

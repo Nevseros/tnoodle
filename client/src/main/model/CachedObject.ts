@@ -1,4 +1,4 @@
-import type { Wcif } from "../api/wca.schemas";
+import type { Wcif } from "../api/cubingrf.schemas";
 
 export default interface CachedObject {
     bestMbldAttempt: number;

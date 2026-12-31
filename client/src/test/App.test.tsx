@@ -5,6 +5,8 @@ import { findExtension } from "../main/util/extension.util";
 import { defaultWcif, frontendStatusExtensionId } from "../main/util/wcif.util";
 import { httpSpy, testMockServer, websocketSpy } from "./mock/api.mock";
 import { mockCompetitions } from "./mock/wcif.mock.ts";
+import { toProviderRoundsResponse } from "../main/api/cubingrf.mocks.ts";
+import { mapRoundsToWcif } from "../main/api/cubingrf";
 import {
     getCopies,
     getFmcLanguageTags,
@@ -53,6 +55,7 @@ describe("manual selection", () => {
             isManual: true,
             isSignedBuild: true,
             isAllowedVersion: true,
+            isOfficialCompetition: false,
         });
     });
 
@@ -152,7 +155,7 @@ describe("manual selection", () => {
         await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
         expect(download.mock.contexts[0]).toHaveAttribute(
             "download",
-            "Noodle Open.zip",
+            "[UNOFFICIAL] Noodle Open.zip",
         );
     });
 });
@@ -170,7 +173,54 @@ describe("logged in", () => {
             await selectCompetition(user, competition.name);
             await generateScrambles(user);
 
-            expect(lastZipRequest(routeSpy).wcif).toStrictEqual(competition);
+            const providerData = toProviderRoundsResponse(competition);
+            const mappedWcif = mapRoundsToWcif(
+                providerData.competition,
+                providerData,
+            );
+
+            expect(lastZipRequest(routeSpy).wcif).toStrictEqual({
+                ...mappedWcif,
+                events: mappedWcif.events.map((event) => {
+                    const fixtureEvent = competition.events.find(
+                        (it) => it.id === event.id,
+                    );
+
+                    return {
+                        ...event,
+                        extensions:
+                            fixtureEvent?.extensions.filter(
+                                (ext) => ext.id !== "string",
+                            ) ?? [],
+                        rounds: event.rounds.map((round) => {
+                            const fixtureRound = fixtureEvent?.rounds.find(
+                                (it) => it.id === round.id,
+                            );
+
+                            return {
+                                ...round,
+                                extensions:
+                                    fixtureRound?.extensions.filter(
+                                        (ext) => ext.id !== "string",
+                                    ) ?? round.extensions,
+                            };
+                        }),
+                    };
+                }),
+                extensions: [
+                    {
+                        id: frontendStatusExtensionId,
+                        specUrl: "",
+                        data: {
+                            isStaging: false,
+                            isManual: false,
+                            isSignedBuild: true,
+                            isAllowedVersion: true,
+                            isOfficialCompetition: true,
+                        },
+                    },
+                ],
+            });
         }
     });
 
@@ -190,10 +240,10 @@ describe("logged in", () => {
         expect(screen.queryByText(/Found \d+ event/)).not.toBeInTheDocument();
     });
 
-    it("fetches each competition from the WCA only once", async () => {
+    it("fetches each competition from cubingrf.org only once", async () => {
         const routeSpy = httpSpy(
             testMockServer,
-            "*/api/v0/competitions/:competitionId/wcif/version/:formatVersion",
+            "*/api/tnoodle/competitions/:competitionId/rounds",
             false,
         );
 

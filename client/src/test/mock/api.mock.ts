@@ -1,19 +1,28 @@
 import { http, HttpResponse, ws } from "msw";
 import { type SetupServer, setupServer } from "msw/node";
 import { handlers as tnoodleHandlers } from "../../main/api/tnoodle.mocks.ts";
-import { handlers as wcaHandlers } from "../../main/api/wca.mocks.ts";
-import { mockCompetitions, testServerWcifVersion } from "./wcif.mock.ts";
+import {
+    handlers as cubingrfHandlers,
+    toProviderCompetition,
+    toProviderRoundsResponse,
+} from "../../main/api/cubingrf.mocks.ts";
+import { mockCompetitions } from "./wcif.mock.ts";
 import {
     WEBSOCKET_API,
     WEBSOCKET_ZIP_ENDPOINT,
 } from "../../main/api/tnoodle.socket.ts";
 
-const specificWcifHandlers = mockCompetitions.map((competition) =>
+const specificWcifHandlers = mockCompetitions.flatMap((competition) => [
     http.get(
-        `*/api/v0/competitions/${competition.id}/wcif/version/${testServerWcifVersion}`,
-        () => HttpResponse.json(competition),
+        `*/api/tnoodle/competitions/${competition.id}/rounds`,
+        () => HttpResponse.json(toProviderRoundsResponse(competition)),
     ),
-);
+    http.get("*/api/tnoodle/competitions", () =>
+        HttpResponse.json({
+            competitions: mockCompetitions.map(toProviderCompetition),
+        }),
+    ),
+]);
 
 const zipWebsocket = ws.link(WEBSOCKET_API + WEBSOCKET_ZIP_ENDPOINT);
 
@@ -36,7 +45,7 @@ const fetchZipHandler = zipWebsocket.addEventListener(
 
 export const testMockServer = setupServer(
     ...specificWcifHandlers,
-    ...wcaHandlers,
+    ...cubingrfHandlers,
     ...tnoodleHandlers,
     fetchZipHandler,
 );

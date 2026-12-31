@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { MAX_WCA_ROUNDS, MBLD_DEFAULT } from "../constants/wca.constants";
 import type RootState from "../model/RootState";
 import type { WcaEvent } from "../api/tnoodle.schemas";
-import type { WcifEvent, WcifRound } from "../api/wca.schemas";
+import type { WcifEvent, WcifRound } from "../api/cubingrf.schemas";
 import { setFileZip } from "../redux/slice/ScramblingSlice";
 import { setWcifEvent } from "../redux/slice/WcifSlice";
 import {

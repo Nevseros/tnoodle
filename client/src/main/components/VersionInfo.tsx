@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { client as wcaClient } from "../api/wca";
+import { getScrambleProgram } from "../api/cubingrf";
 import { client as tnoodleClient } from "../api/tnoodle";
-import type { ScrambleProgramVersion } from "../api/wca.schemas";
+import type { ScrambleProgramVersion } from "../api/cubingrf.schemas";
 import { setWcif } from "../redux/slice/WcifSlice";
 import { frontendStatusExtensionId } from "../util/wcif.util";
 import type RootState from "../model/RootState";
 import { setExtensionLazily } from "../util/extension.util";
-import { isUsingStaging } from "../api/wca.oidc";
+import { isUsingStaging } from "../api/cubingrf.oidc";
 
 const VersionInfo = () => {
     const wcif = useSelector((state: RootState) => state.wcifSlice.wcif);
     const isManualSelection = useSelector(
         (state: RootState) => state.informationSlice.isManualSelection,
+    );
+    const isOfficialCompetition = useSelector(
+        (state: RootState) => state.informationSlice.isOfficialCompetition,
     );
 
     // WCA API response
@@ -34,8 +37,7 @@ const VersionInfo = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        // Fetch from WCA API.
-        wcaClient.getScrambleProgram().then((response) => {
+        getScrambleProgram().then((response) => {
             setCurrentTnoodle(response.current);
             setAllowedTnoodleVersions(response.allowed);
             setWcaPublicKeyBytes(response.publicKeyBytes);
@@ -87,9 +89,10 @@ const VersionInfo = () => {
                 isManual: isManualSelection,
                 isSignedBuild: signatureValid,
                 isAllowedVersion: versionAllowed,
+                isOfficialCompetition,
             },
         };
-    }, [isManualSelection, signatureValid, versionAllowed]);
+    }, [isManualSelection, isOfficialCompetition, signatureValid, versionAllowed]);
 
     useEffect(() => {
         setExtensionLazily(
@@ -137,6 +140,15 @@ const VersionInfo = () => {
                 scrambles generated in any official competition and consider
                 downloading the official program{" "}
                 <a href={currentTnoodle.download}>here</a>
+            </div>
+        );
+    }
+
+    if (!isManualSelection && !isOfficialCompetition) {
+        return (
+            <div className="alert alert-warning m-0" role="alert">
+                This competition is not published as official on cubingrf.org.
+                Scrambles will be marked as UNOFFICIAL.
             </div>
         );
     }

@@ -1,4 +1,4 @@
-import type { Wcif } from "../../main/api/wca.schemas";
+import type { Wcif } from "../../main/api/cubingrf.schemas";
 import { findExtension } from "../../main/util/extension.util";
 import {
     copiesExtensionId,

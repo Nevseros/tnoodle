@@ -411,7 +411,7 @@ export const getWcaFormatsHandler = () => http.get("*/frontend/data/formats", ()
     }
 ]));
 
-export const getBackendWcifVersionHandler = () => http.get("*/frontend/data/wcif-version", () => HttpResponse.json("2.2.0"));
+export const getBackendWcifVersionHandler = () => http.get("*/frontend/data/wcif-version", () => HttpResponse.json("2.2"));
 
 export const getDefaultColorSchemeHandler = (override?: Partial<ColorScheme>) => http.get("*/frontend/puzzle/:puzzleId/colors", () => HttpResponse.json(createColorScheme(override)));
 

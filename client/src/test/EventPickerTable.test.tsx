@@ -3,11 +3,11 @@ import EventPickerTable from "../main/components/EventPickerTable";
 import { setIsManualSelection } from "../main/redux/slice/InformationSlice";
 import { setWcif } from "../main/redux/slice/WcifSlice";
 import { createStore } from "../main/redux/Store";
-import type { Wcif } from "../main/api/wca.schemas";
+import type { Wcif } from "../main/api/cubingrf.schemas";
 import { defaultWcif } from "../main/util/wcif.util";
 import { eventsWithNames, mockCompetitions } from "./mock/wcif.mock.ts";
 import { renderWithProviders } from "./util/render";
-import { getWcaOrigin } from "../main/api/wca.oidc";
+import { getProviderOrigin } from "../main/api/cubingrf.oidc";
 
 const competitionStore = (wcif: Wcif) => {
     const store = createStore();
@@ -34,7 +34,7 @@ it("offers every WCA event for manual selection", async () => {
     expect(screen.queryByText(/Found \d+ event/)).not.toBeInTheDocument();
 });
 
-describe("for a competition selected from the WCA", () => {
+describe("for a competition selected from cubingrf.org", () => {
     const competition = mockCompetitions[0];
 
     it("only shows the competition's events", async () => {
@@ -56,14 +56,16 @@ describe("for a competition selected from the WCA", () => {
         ).toBeInTheDocument();
     });
 
-    it("links to the WCA website for editing rounds", async () => {
+    it("links to cubingrf.org for editing rounds", async () => {
         await renderWithProviders(<EventPickerTable />, {
             store: competitionStore(competition),
         });
 
-        expect(screen.getByRole("link", { name: "the WCA" })).toHaveAttribute(
+        expect(
+            screen.getByRole("link", { name: "cubingrf.org" }),
+        ).toHaveAttribute(
             "href",
-            `${getWcaOrigin()}/competitions/${competition.id}/events/edit`,
+            `${getProviderOrigin()}/competitions/${competition.id}/rounds`,
         );
     });
 

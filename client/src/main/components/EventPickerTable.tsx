@@ -2,7 +2,7 @@ import { chunk } from "lodash";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { client as tnoodleClient } from "../api/tnoodle";
-import { getWcaOrigin } from "../api/wca.oidc";
+import { getProviderOrigin } from "../api/cubingrf.oidc";
 import type RootState from "../model/RootState";
 import {
     setBackendWcifVersion,
@@ -66,15 +66,15 @@ const EventPickerTable = () => {
                     <p>
                         You can view and change the rounds over on{" "}
                         <a
-                            href={`${getWcaOrigin()}/competitions/${wcif.id}/events/edit`}
+                            href={`${getProviderOrigin()}/competitions/${wcif.id}/rounds`}
                         >
                             {" "}
-                            the WCA
+                            cubingrf.org
                         </a>
                         .{" "}
                         <strong>
-                            Refresh this page after making any changes on the
-                            WCA website.
+                            Refresh this page after making any changes on
+                            cubingrf.org.
                         </strong>
                     </p>
                 </div>

@@ -32,7 +32,7 @@ describe("when logged in", () => {
 
 describe("when logged out", () => {
     it("only offers to log in", async () => {
-        const routeSpy = httpSpy(testMockServer, "/api/v0/competitions");
+        const routeSpy = httpSpy(testMockServer, "/api/tnoodle/competitions");
 
         await renderWithProviders(<SideBar />);
 

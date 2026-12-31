@@ -4,11 +4,13 @@ import type CachedObject from "../../model/CachedObject";
 interface InformationState {
     cachedObjects: Record<string, CachedObject>;
     isManualSelection: boolean;
+    isOfficialCompetition: boolean;
 }
 
 const initialState: InformationState = {
     cachedObjects: {},
     isManualSelection: true,
+    isOfficialCompetition: false,
 };
 
 export const informationSlice = createSlice({
@@ -17,6 +19,9 @@ export const informationSlice = createSlice({
     reducers: {
         setIsManualSelection: (state, action: PayloadAction<boolean>) => {
             state.isManualSelection = action.payload;
+        },
+        setIsOfficialCompetition: (state, action: PayloadAction<boolean>) => {
+            state.isOfficialCompetition = action.payload;
         },
         addCachedObject: (
             state,
@@ -37,5 +42,8 @@ export const informationSlice = createSlice({
     },
 });
 
-export const { addCachedObject, setIsManualSelection } =
-    informationSlice.actions;
+export const {
+    addCachedObject,
+    setIsManualSelection,
+    setIsOfficialCompetition,
+} = informationSlice.actions;

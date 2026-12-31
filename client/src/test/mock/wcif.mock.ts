@@ -3,9 +3,9 @@ import {
     createWcifEvent,
     createWcifExtension,
     createWcifRound,
-} from "../../main/api/wca.mocks.ts";
+} from "../../main/api/cubingrf.mocks.ts";
 
-export const testServerWcifVersion = "2.2.0";
+export const testServerWcifVersion = "2.2";
 
 export const eventsWithNames = {
     "333": "3x3x3",

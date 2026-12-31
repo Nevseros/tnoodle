@@ -4,7 +4,7 @@ import VersionInfo from "../main/components/VersionInfo";
 import { testMockServer } from "./mock/api.mock";
 import { renderWithProviders } from "./util/render";
 import { getVersionInfoHandler } from "../main/api/tnoodle.mocks.ts";
-import { getScrambleProgramHandler } from "../main/api/wca.mocks.ts";
+import { getScrambleProgramHandler } from "../main/api/cubingrf.mocks.ts";
 
 const renderVersionInfo = async (
     runningVersion: Partial<ApiVersionInfo>,
@@ -36,7 +36,7 @@ it("asks to upgrade when the version is outdated but still allowed", async () =>
     );
     expect(screen.getByRole("link", { name: "here" })).toHaveAttribute(
         "href",
-        "https://www.worldcubeassociation.org/regulations/scrambles/tnoodle/TNoodle-WCA-1.2.3.jar",
+        "https://cubingrf.org/scrambles/tnoodle.jar",
     );
 });
 

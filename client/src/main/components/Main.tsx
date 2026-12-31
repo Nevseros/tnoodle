@@ -1,7 +1,7 @@
 import { type FormEvent, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ScrambleClient } from "../api/tnoodle.socket";
-import { isUsingStaging } from "../api/wca.oidc";
+import { isUsingStaging } from "../api/cubingrf.oidc";
 import type RootState from "../model/RootState";
 import {
     resetScramblingProgressCurrent,
@@ -27,6 +27,9 @@ const Main = () => {
     const wcif = useSelector((state: RootState) => state.wcifSlice.wcif);
     const isManualSelection = useSelector(
         (state: RootState) => state.informationSlice.isManualSelection,
+    );
+    const isOfficialCompetition = useSelector(
+        (state: RootState) => state.informationSlice.isOfficialCompetition,
     );
     const generatingScrambles = useSelector(
         (state: RootState) => state.scramblingSlice.generatingScrambles,
@@ -84,8 +87,8 @@ const Main = () => {
 
     const downloadZip = (blob: Blob) => {
         // We use the unofficialZip to stamp .zip in order to prevent delegates / organizers mistakes.
-        // If TNoodle version is not official (as per VersionInfo) or if we generate scrambles using
-        // a competition from staging, add a [Unofficial]
+        // If TNoodle version is not official (as per VersionInfo), the competition is not official
+        // on cubingrf.org, or staging is used, add a [UNOFFICIAL] prefix.
         let frontendStatusExtension = wcif.extensions.find(
             (ext) => ext.id === frontendStatusExtensionId,
         );
@@ -93,10 +96,14 @@ const Main = () => {
         let isValidSignedBuild = frontendStatusExtension?.data.isSignedBuild;
         let isAllowedVersion = frontendStatusExtension?.data.isAllowedVersion;
 
-        let officialZipStatus = isValidSignedBuild && isAllowedVersion;
+        let officialZipStatus =
+            isValidSignedBuild &&
+            isAllowedVersion &&
+            (frontendStatusExtension?.data.isOfficialCompetition ??
+                isOfficialCompetition);
 
         let isUnofficialZip =
-            !officialZipStatus || (!isManualSelection && isUsingStaging());
+            !officialZipStatus || isManualSelection || isUsingStaging();
 
         let fileName =
             (isUnofficialZip ? "[UNOFFICIAL] " : "") +

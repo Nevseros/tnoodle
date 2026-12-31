@@ -5,7 +5,7 @@ import type RootState from "../model/RootState";
 import { setFileZip } from "../redux/slice/ScramblingSlice";
 import { client as tnoodleClient } from "../api/tnoodle";
 import type { FmcLanguage } from "../api/tnoodle.schemas";
-import type { WcifEvent } from "../api/wca.schemas";
+import type { WcifEvent } from "../api/cubingrf.schemas";
 import { fmcTranslationsExtensionId } from "../util/wcif.util";
 import { setWcifEvent } from "../redux/slice/WcifSlice";
 import { findExtension, setExtensionLazily } from "../util/extension.util";
