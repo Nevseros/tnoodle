@@ -14,7 +14,7 @@ node_modules/
 *.iml
 .gradle/
 local.properties
-TNoodle-WCA-*.jar
+TNoodle-RSF-*.jar
 TNoodle-Build-latest.jar
 tnoodle_resources/
 tnoodle_pruning_cache/

@@ -403,7 +403,7 @@ components:
             properties:
                 project_name:
                     type: string
-                    example: TNoodle-WCA
+                    example: TNoodle-RSF
                 project_version:
                     type: string
                     example: 1.2.3

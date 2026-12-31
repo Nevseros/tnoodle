@@ -35,7 +35,7 @@ plugins {
     kotlin("jvm") version libs.versions.kotlin apply false
 }
 
-val releasePrefix = "TNoodle-WCA"
+val releasePrefix = "TNoodle-RSF"
 val releaseProject = "deployable-jar"
 
 tasks.register("registerReleaseTag") {

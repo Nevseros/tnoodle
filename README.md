@@ -16,7 +16,7 @@ Note that only the scramble program part of TNoodle is "official". Other TNoodle
 
 ### "Scramble Program" vs. "Scrambler"
 
-Officially, `TNoodle-WCA` is a [scramble program](https://www.worldcubeassociation.org/regulations/#4f), while a [scrambler](https://www.worldcubeassociation.org/regulations/#A2b) is a human. It is fine to refer to TNoodle as a "scrambler" colloquially, but please try to use the official convention wherever possible.
+Officially, `TNoodle-RSF` is a [scramble program](https://www.worldcubeassociation.org/regulations/#4f), while a [scrambler](https://www.worldcubeassociation.org/regulations/#A2b) is a human. It is fine to refer to TNoodle as a "scrambler" colloquially, but please try to use the official convention wherever possible.
 
 ## Project Details
 
@@ -50,7 +50,7 @@ To build a distributable/executable `.jar` file, run:
 
 You can run the `.jar` from the commandline using: (replace the `$VERSION` tag accordingly)
 
-    java -jar TNoodle-WCA-$VERSION.jar
+    java -jar TNoodle-RSF-$VERSION.jar
 
 _Important note: You must never use a custom build for any official competitions._ [Contact the WCA Board and the WRC](https://www.worldcubeassociation.org/contact) if you have any questions about this.
 

@@ -47,7 +47,7 @@ export function createScrambleProgramVersion(
     overrides?: Partial<ScrambleProgramVersion>,
 ): ScrambleProgramVersion {
     return {
-        name: "TNoodle-WCA-1.2.3",
+        name: "TNoodle-RSF-1.2.3",
         information: "https://cubingrf.org/scrambles",
         download: "https://cubingrf.org/scrambles/tnoodle.jar",
         ...overrides,
@@ -59,13 +59,13 @@ export function createScrambleProgramInfo(
 ): ProviderScrambleProgram {
     return {
         current: {
-            name: "TNoodle-WCA-1.2.3",
+            name: "TNoodle-RSF-1.2.3",
             information: "https://cubingrf.org/scrambles",
             download: "https://cubingrf.org/scrambles/tnoodle.jar",
         },
-        allowed: ["TNoodle-WCA-1.2.3"],
+        allowed: ["TNoodle-RSF-1.2.3"],
         public_key_bytes: "dG5vb2RsZQ==",
-        history: ["TNoodle-WCA-0.0.1", "TNoodle-WCA-1.0.0", "TNoodle-WCA-1.2.3"],
+        history: ["TNoodle-RSF-0.0.1", "TNoodle-RSF-1.0.0", "TNoodle-RSF-1.2.3"],
         ...overrides,
     };
 }
