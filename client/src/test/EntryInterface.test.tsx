@@ -9,8 +9,8 @@ describe("competition name", () => {
         await renderWithProviders(<EntryInterface />);
 
         const today = new Date().toISOString().split("T")[0];
-        expect(screen.getByLabelText("Competition Name")).toHaveValue(
-            `Scrambles for ${today}`,
+        expect(screen.getByLabelText("Название соревнования")).toHaveValue(
+            `Скрамблы на ${today}`,
         );
     });
 
@@ -19,7 +19,7 @@ describe("competition name", () => {
 
         await replaceValue(
             user,
-            screen.getByLabelText("Competition Name"),
+            screen.getByLabelText("Название соревнования"),
             "Competition Name 2020",
         );
 
@@ -34,21 +34,23 @@ describe("competition name", () => {
 
         await renderWithProviders(<EntryInterface />, { store });
 
-        expect(screen.getByLabelText("Competition Name")).toBeDisabled();
+        expect(screen.getByLabelText("Название соревнования")).toBeDisabled();
     });
 });
 
 describe("password", () => {
     it("is hidden until the visibility toggle is clicked", async () => {
         const { user } = await renderWithProviders(<EntryInterface />);
-        const password = screen.getByLabelText("Password");
+        const password = screen.getByLabelText("Пароль");
 
         expect(password).toHaveAttribute("type", "password");
 
-        await user.click(screen.getByRole("button", { name: "Show password" }));
+        await user.click(
+            screen.getByRole("button", { name: "Показать пароль" }),
+        );
         expect(password).not.toHaveAttribute("type", "password");
 
-        await user.click(screen.getByRole("button", { name: "Hide password" }));
+        await user.click(screen.getByRole("button", { name: "Скрыть пароль" }));
         expect(password).toHaveAttribute("type", "password");
     });
 
@@ -57,7 +59,7 @@ describe("password", () => {
 
         expect(store.getState().scramblingSlice.password).toBe("");
 
-        await user.type(screen.getByLabelText("Password"), "123456");
+        await user.type(screen.getByLabelText("Пароль"), "123456");
 
         expect(store.getState().scramblingSlice.password).toBe("123456");
     });

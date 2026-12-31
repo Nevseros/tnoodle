@@ -42,10 +42,22 @@ data class ActivityCode(val activityCodeString: String) : EventIdProvider {
     }
 
     fun compileTitleString(locale: Locale, includeEvent: Boolean = true, includeGroupId: Boolean = true): String {
-        val parts = structureParts.mapNotNull { (k, v) ->
+        val orderedStructureParts = listOf(WCIF_PREFIX_ROUND, WCIF_PREFIX_GROUP, WCIF_PREFIX_ATTEMPT).mapNotNull { key ->
+            structureParts[key]?.let { key to it }
+        }
+
+        val partList = orderedStructureParts.mapNotNull { (k, v) ->
             getPrefixTranslation(locale, k, v).trim()
                 .takeUnless { k == WCIF_PREFIX_GROUP && !includeGroupId }
-        }.filter { it.isNotEmpty() }.joinToString(TRANSLATION_DELIMITER)
+        }.filter { it.isNotEmpty() }
+
+        if (locale.language == "ru") {
+            val prefix = eventModel?.localizedDescription(locale).takeIf { includeEvent }
+            return listOfNotNull(prefix, partList.joinToString(RUSSIAN_TRANSLATION_DELIMITER).takeIf { it.isNotEmpty() })
+                .joinToString(RUSSIAN_TRANSLATION_DELIMITER)
+        }
+
+        val parts = partList.joinToString(TRANSLATION_DELIMITER)
 
         if (!includeEvent) {
             return parts
@@ -75,6 +87,7 @@ data class ActivityCode(val activityCodeString: String) : EventIdProvider {
         )
 
         const val TRANSLATION_DELIMITER = " "
+        const val RUSSIAN_TRANSLATION_DELIMITER = " — "
 
         private fun getPrefixTranslation(locale: Locale, prefix: Char, value: String): String {
             val prefixKey = PREFIX_TRANSLATION_KEYS[prefix]
@@ -82,7 +95,8 @@ data class ActivityCode(val activityCodeString: String) : EventIdProvider {
 
             if (prefix == WCIF_PREFIX_GROUP) {
                 val convertedLetter = value.toIntOrNull()?.toColumnIndexString()
-                return "Scramble Set $convertedLetter" // TODO proper i18n via fmc.scrambleSet
+                val label = if (locale.language == "ru") "Набор" else "Scramble Set"
+                return "$label $convertedLetter"
             }
 
             val translatedKey = Translate("fmc.$prefixKey", locale)

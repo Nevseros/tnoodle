@@ -205,7 +205,7 @@ class FmcSolutionSheet(
                     val attemptDesc = Translate("fmc.attempt", locale) + SHORT_FILL
 
                     val competitorDesc = Translate("fmc.competitor", locale) + LONG_FILL
-                    val wcaIdDesc = "WCA ID" + WCA_ID_FILL // TODO i18n
+                    val wcaIdDesc = "RSF ID" + WCA_ID_FILL // TODO i18n
                     val registrantIdDesc = Translate("fmc.registrantId", locale) + SHORT_FILL
 
                     val competitorInfoLines = listOfNotNull(
@@ -381,7 +381,7 @@ class FmcSolutionSheet(
 
         const val SHORT_FILL = ": ____"
         const val LONG_FILL = ": __________________"
-        const val WCA_ID_FILL = ": __ __ __ __  __ __ __ __  __ __"
+        const val WCA_ID_FILL = ": __ __  __ __"
 
         const val NUMBER_OF_RULES = 6
 

@@ -30,6 +30,9 @@ import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import kotlin.math.atan
 
+private const val HEADER_FOOTER_MAX_FONT_SIZE = 12f
+private const val HEADER_FOOTER_MIN_FONT_SIZE = 5f
+
 object IText7Engine {
     const val CREATOR_STRING = "iText 7" // TODO is there a cleaner alternative?
 
@@ -52,8 +55,9 @@ object IText7Engine {
         val pdfDocument = PdfDocument(writer)
         val itextDocument = com.itextpdf.layout.Document(pdfDocument)
 
-        val fontIndex = doc.exposeFontNames()
+        val fontIndex = (doc.exposeFontNames() + Font.SANS_SERIF).distinct()
             .associateWith { PdfFontFactory.createFont("fonts/$it.ttf", PdfEncodings.IDENTITY_H, pdfDocument) }
+        val headerFooterFont = PdfFontFactory.createFont("fonts/${Font.SANS_SERIF}.ttf", PdfEncodings.IDENTITY_H, pdfDocument)
 
         pdfDocument.documentInfo.addCreationDate()
         pdfDocument.documentInfo.producer = CREATOR_STRING
@@ -81,16 +85,16 @@ object IText7Engine {
             val footerHeight = 3 * page.marginBottom.toFloat() / 4
 
             if (doc.showHeaderTimestamp)
-                addedPage.showHeaderLeft(creationDate.toString(), itextPageSize, headerHeight, page.marginLeft.toFloat())
+                addedPage.showHeaderLeft(creationDate.toString(), itextPageSize, headerHeight, page.marginLeft.toFloat(), headerFooterFont)
 
             if (page.headerLines != null)
-                addedPage.showHeaderCenter(page.headerLines.first, page.headerLines.second, itextPageSize, headerHeight)
+                addedPage.showHeaderCenter(page.headerLines.first, page.headerLines.second, itextPageSize, headerHeight, headerFooterFont)
 
             if (doc.showPageNumbers)
-                addedPage.showHeaderRight("${n + 1}/${doc.pages.size}", itextPageSize, headerHeight, page.marginRight.toFloat())
+                addedPage.showHeaderRight("${n + 1}/${doc.pages.size}", itextPageSize, headerHeight, page.marginRight.toFloat(), headerFooterFont)
 
             if (page.footerLine != null)
-                addedPage.showFooterCenter(page.footerLine, itextPageSize, footerHeight)
+                addedPage.showFooterCenter(page.footerLine, itextPageSize, footerHeight, headerFooterFont)
 
             if (page.canvas.isNotEmpty()) {
                 val turtleCanvas = PdfCanvas(addedPage)
@@ -119,35 +123,47 @@ object IText7Engine {
         return baos.toByteArray()
     }
 
-    private fun PdfPage.showHeaderLeft(text: String, pageSize: PageSize, headerHeight: Float, marginLeft: Float) {
-        writeTextOutOfBounds(text, 2 * marginLeft, pageSize.height - headerHeight)
+    private fun PdfPage.showHeaderLeft(text: String, pageSize: PageSize, headerHeight: Float, marginLeft: Float, font: PdfFont) {
+        writeTextOutOfBounds(text, font, 2 * marginLeft, pageSize.height - headerHeight, 2 * marginLeft * 1.5f)
     }
 
-    private fun PdfPage.showHeaderRight(text: String, pageSize: PageSize, headerHeight: Float, marginRight: Float) {
-        writeTextOutOfBounds(text, pageSize.width - 2 * marginRight, pageSize.height - headerHeight)
+    private fun PdfPage.showHeaderRight(text: String, pageSize: PageSize, headerHeight: Float, marginRight: Float, font: PdfFont) {
+        writeTextOutOfBounds(text, font, pageSize.width - 2 * marginRight, pageSize.height - headerHeight, 2 * marginRight * 1.5f)
     }
 
-    private fun PdfPage.showHeaderCenter(lineOne: String, lineTwo: String, pageSize: PageSize, headerHeight: Float) {
-        writeTextOutOfBounds(lineOne, pageSize.width / 2, pageSize.top - 2 * headerHeight / 3)
-        writeTextOutOfBounds(lineTwo, pageSize.width / 2, pageSize.top - headerHeight)
+    private fun PdfPage.showHeaderCenter(lineOne: String, lineTwo: String, pageSize: PageSize, headerHeight: Float, font: PdfFont) {
+        val maxCenterWidth = pageSize.width * 0.64f
+        writeTextOutOfBounds(lineOne, font, pageSize.width / 2, pageSize.top - 2 * headerHeight / 3, maxCenterWidth)
+        writeTextOutOfBounds(lineTwo, font, pageSize.width / 2, pageSize.top - headerHeight, maxCenterWidth)
     }
 
-    private fun PdfPage.showFooterCenter(line: String, pageSize: PageSize, footerHeight: Float) {
-        writeTextOutOfBounds(line, pageSize.width / 2, pageSize.bottom + footerHeight)
+    private fun PdfPage.showFooterCenter(line: String, pageSize: PageSize, footerHeight: Float, font: PdfFont) {
+        writeTextOutOfBounds(line, font, pageSize.width / 2, pageSize.bottom + footerHeight, pageSize.width * 0.8f)
     }
 
-    private fun PdfPage.writeTextOutOfBounds(text: String, horizontalPos: Float, verticalPos: Float) {
+    private fun PdfPage.writeTextOutOfBounds(text: String, font: PdfFont, horizontalPos: Float, verticalPos: Float, maxWidth: Float) {
+        if (text.isEmpty()) return
+
+        var fontSize = HEADER_FOOTER_MAX_FONT_SIZE
+        while (fontSize > HEADER_FOOTER_MIN_FONT_SIZE && font.getWidth(text, fontSize) > maxWidth) {
+            fontSize -= 0.5f
+        }
+
         val over = PdfCanvas(newContentStreamBefore(), resources, document)
+        val canvas = Canvas(over, pageSize)
 
-        Canvas(over, pageSize)
-            .showTextAligned(
-                text,
-                horizontalPos,
-                verticalPos,
-                TextAlignment.CENTER,
-                VerticalAlignment.MIDDLE,
-                0f
-            )
+        canvas.showTextAligned(
+            com.itextpdf.layout.element.Paragraph(text)
+                .setFont(font)
+                .setFontSize(fontSize)
+                .setMargin(0f)
+                .setPadding(0f),
+            horizontalPos,
+            verticalPos,
+            TextAlignment.CENTER,
+            VerticalAlignment.MIDDLE
+        )
+        canvas.close()
     }
 
     private fun PdfPage.addWatermark(watermark: String, font: PdfFont, pageNumber: Int) {
@@ -347,7 +363,7 @@ object IText7Engine {
 
         text.background?.let { itextText.setBackgroundColor(convertColor(it), it.a) }
 
-        fontIndex[text.fontName]?.let { itextText.setFont(it) }
+        fontIndex[text.fontName ?: Font.SANS_SERIF]?.let { itextText.setFont(it) }
 
         itextText.setFontSize(text.fontSize)
         itextText.setFontStyle(text.fontWeight)

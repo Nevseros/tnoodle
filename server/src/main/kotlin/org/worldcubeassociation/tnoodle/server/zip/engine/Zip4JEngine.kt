@@ -6,7 +6,6 @@ import net.lingala.zip4j.model.enums.CompressionLevel
 import net.lingala.zip4j.model.enums.CompressionMethod
 import net.lingala.zip4j.model.enums.EncryptionMethod
 import org.worldcubeassociation.tnoodle.server.zip.model.ZipArchive
-import org.worldcubeassociation.tnoodle.server.zip.util.StringUtil.stripDiacritics
 import java.io.ByteArrayOutputStream
 
 object Zip4JEngine {
@@ -19,7 +18,7 @@ object Zip4JEngine {
         val parameters = defaultZipParameters(usePassword)
 
         for (file in zip.allFiles) {
-            parameters.fileNameInZip = file.path.stripDiacritics()
+            parameters.fileNameInZip = file.path
 
             zipOut.putNextEntry(parameters)
             zipOut.write(file.content)

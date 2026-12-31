@@ -1,7 +1,6 @@
 package org.worldcubeassociation.tnoodle.server.zip
 
 import org.slf4j.LoggerFactory
-import org.worldcubeassociation.tnoodle.server.Translate
 import org.worldcubeassociation.tnoodle.server.pdf.FewestMovesSheet
 import org.worldcubeassociation.tnoodle.server.pdf.FmcCutoutSheet
 import org.worldcubeassociation.tnoodle.server.pdf.FmcSolutionSheet
@@ -20,7 +19,8 @@ data class PrintingFolder(
     val competition: Competition,
     val uniqueTitles: Map<String, ScrambleSheet>,
     val fmcTranslations: List<Locale>,
-    val watermark: String?
+    val watermark: String?,
+    val locale: Locale = WCIFDataBuilder.PDF_LOCALE
 ) {
     val scrambleSheetsFlat = uniqueTitles.values.toList()
 
@@ -39,7 +39,7 @@ data class PrintingFolder(
 
             if (fmcRequests.isNotEmpty()) {
                 folder("Fewest Moves - Additional Files") {
-                    val defaultGenericPrintingSheet = FmcSolutionSheet.genericBlankSheet(Translate.DEFAULT_LOCALE, competitionName, watermark)
+                    val defaultGenericPrintingSheet = FmcSolutionSheet.genericBlankSheet(locale, competitionName, watermark)
                     file("3x3x3 Fewest Moves Solution Sheet.pdf", defaultGenericPrintingSheet.render())
 
                     if (fmcTranslations.isNotEmpty()) {
@@ -55,7 +55,7 @@ data class PrintingFolder(
 
                     for ((uniq, sheet) in uniqueTitles) {
                         if (sheet is FewestMovesSheet) {
-                            val defaultCutoutSheet = FmcCutoutSheet(sheet.scramble, sheet.totalAttemptsNum, sheet.scrambleSetId, competitionName, sheet.activityCode, sheet.hasGroupId, Translate.DEFAULT_LOCALE, sheet.watermark, sheet.colorScheme)
+                            val defaultCutoutSheet = FmcCutoutSheet(sheet.scramble, sheet.totalAttemptsNum, sheet.scrambleSetId, competitionName, sheet.activityCode, sheet.hasGroupId, this@PrintingFolder.locale, sheet.watermark, sheet.colorScheme)
                             file("$uniq - Scramble Cutout Sheet.pdf", defaultCutoutSheet.render(pdfPassword))
 
                             if (fmcTranslations.isNotEmpty()) {

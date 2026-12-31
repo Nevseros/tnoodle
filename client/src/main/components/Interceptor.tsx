@@ -47,7 +47,7 @@ class Interceptor extends Component<{}, InterceptorState> {
         let stackTrace = data?.stackTrace ?? "";
 
         setTimeout(() => {
-            // We only clear the message if the user did not click "Show more"
+            // We only clear the message if the user did not click "Подробнее"
             if (!this.state.showThis) {
                 this.clear();
             }
@@ -77,7 +77,7 @@ class Interceptor extends Component<{}, InterceptorState> {
         return (
             <p className="text-end">
                 <button className="btn btn-primary" onClick={this.setShowMore}>
-                    Show more
+                    Подробнее
                 </button>
             </p>
         );
@@ -101,13 +101,16 @@ class Interceptor extends Component<{}, InterceptorState> {
             <div className="container-fluid">
                 <div className="row">
                     <div className={"col-12 alert alert-danger"}>
+                        <p className="fw-bold mb-1">
+                            Не удалось сгенерировать скрамблы
+                        </p>
                         <p>
                             {this.state.message}
                             <button
                                 type="button"
                                 className="close"
                                 data-dismiss="modal"
-                                aria-label="Close"
+                                aria-label="Закрыть"
                                 onClick={this.clear}
                             >
                                 <span aria-hidden="true">&times;</span>

@@ -9,6 +9,7 @@ import type { WcifEvent } from "../api/cubingrf.schemas";
 import { fmcTranslationsExtensionId } from "../util/wcif.util";
 import { setWcifEvent } from "../redux/slice/WcifSlice";
 import { findExtension, setExtensionLazily } from "../util/extension.util";
+import { localizedLanguageName } from "../util/ru.names.util";
 
 const TRANSLATIONS_PER_LINE = 3;
 
@@ -143,10 +144,13 @@ const FmcTranslationsDetail = ({
                         <React.Fragment key={j}>
                             <th>
                                 <label
-                                    className="form-label text-capitalize"
+                                    className="form-label"
                                     htmlFor={checkboxId}
                                 >
-                                    {translation.name}
+                                    {localizedLanguageName(
+                                        translation.code,
+                                        translation.name,
+                                    )}
                                 </label>
                             </th>
                             <th>
@@ -180,7 +184,7 @@ const FmcTranslationsDetail = ({
                         className="btn btn-primary"
                         onClick={() => setShowTranslations(!showTranslations)}
                     >
-                        Translations
+                        Переводы
                     </button>
                 </th>
             </tr>
@@ -195,7 +199,7 @@ const FmcTranslationsDetail = ({
                                     onClick={handleSelectAllTranslations}
                                     disabled={generatingScrambles}
                                 >
-                                    Select All
+                                    Выбрать все
                                 </button>
                                 <button
                                     type="button"
@@ -203,17 +207,17 @@ const FmcTranslationsDetail = ({
                                     onClick={selectNoneTranslation}
                                     disabled={generatingScrambles}
                                 >
-                                    Select None
+                                    Снять все
                                 </button>
                                 {!!suggestedFmcTranslations && (
                                     <button
                                         type="button"
                                         className="btn btn-primary"
                                         onClick={selectSuggestedTranslations}
-                                        title="This selection is based on competitor's nationalities."
+                                        title="Выбор основан на гражданстве участников."
                                         disabled={generatingScrambles}
                                     >
-                                        Select Suggested
+                                        Выбрать рекомендуемые
                                     </button>
                                 )}
                             </div>

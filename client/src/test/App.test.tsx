@@ -30,14 +30,21 @@ const lastZipRequest = (routeSpy: Mock) => {
 const eventTable = async (name: string) =>
     within(await screen.findByRole("table", { name }));
 
+const escapeRegExp = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const generateScrambles = async (user: UserEvent) =>
     await user.click(
-        screen.getByRole("button", { name: "Generate Scrambles" }),
+        screen.getByRole("button", { name: "Сгенерировать скрамблы" }),
     );
 
 const selectCompetition = async (user: UserEvent, name: string) => {
     await user.click(screen.getByRole("button", { name }));
-    await screen.findByText(new RegExp(`Found \\d+ events? for ${name}\\.`));
+    await screen.findByText(
+        new RegExp(
+            `Найдено дисциплин: \\d+ \\(соревнование «${escapeRegExp(name)}»\\)\\.`,
+        ),
+    );
 };
 
 describe("manual selection", () => {
@@ -62,17 +69,17 @@ describe("manual selection", () => {
     it("sends round settings and the password along", async () => {
         const routeSpy = websocketSpy(testMockServer);
         const { user } = await renderWithProviders(<App />);
-        const cube = await eventTable("3x3x3");
+        const cube = await eventTable("Кубик 3x3x3");
 
-        await user.selectOptions(cube.getByLabelText("Rounds"), "4");
-        await user.selectOptions(cube.getByLabelText("Round 2 format"), "Bo3");
+        await user.selectOptions(cube.getByLabelText("Раунды"), "4");
+        await user.selectOptions(cube.getByLabelText("Раунд 2: формат"), "Bo3");
         await replaceValue(
             user,
-            cube.getByLabelText("Round 2 scramble sets"),
+            cube.getByLabelText("Раунд 2: наборы скрамблов"),
             6,
         );
-        await replaceValue(user, cube.getByLabelText("Round 2 copies"), 7);
-        await user.type(screen.getByLabelText("Password"), "wca123");
+        await replaceValue(user, cube.getByLabelText("Раунд 2: копии"), 7);
+        await user.type(screen.getByLabelText("Пароль"), "wca123");
 
         await generateScrambles(user);
 
@@ -108,23 +115,23 @@ describe("manual selection", () => {
     it("sends MBLD cube count and FMC translations along", async () => {
         const routeSpy = websocketSpy(testMockServer);
         const { user } = await renderWithProviders(<App />);
-        const cube = await eventTable("3x3x3");
-        const fmc = await eventTable("3x3x3 Fewest Moves");
-        const mbld = await eventTable("3x3x3 Multiple Blindfolded");
+        const cube = await eventTable("Кубик 3x3x3");
+        const fmc = await eventTable("3x3x3 на количество ходов");
+        const mbld = await eventTable("Мульти-блайнд");
 
-        await user.selectOptions(cube.getByLabelText("Rounds"), "0");
-        await user.selectOptions(fmc.getByLabelText("Rounds"), "3");
-        await user.selectOptions(mbld.getByLabelText("Rounds"), "3");
+        await user.selectOptions(cube.getByLabelText("Раунды"), "0");
+        await user.selectOptions(fmc.getByLabelText("Раунды"), "3");
+        await user.selectOptions(mbld.getByLabelText("Раунды"), "3");
 
         await replaceValue(
             user,
-            mbld.getByLabelText("Select the number of scrambles"),
+            mbld.getByLabelText("Выберите количество скрамблов"),
             70,
         );
 
-        await user.click(fmc.getByRole("button", { name: "Translations" }));
-        await user.click(fmc.getByRole("checkbox", { name: "German" }));
-        await user.click(fmc.getByRole("checkbox", { name: "Spanish" }));
+        await user.click(fmc.getByRole("button", { name: "Переводы" }));
+        await user.click(fmc.getByRole("checkbox", { name: "Немецкий" }));
+        await user.click(fmc.getByRole("checkbox", { name: "Испанский" }));
 
         await generateScrambles(user);
 
@@ -141,21 +148,21 @@ describe("manual selection", () => {
         const download = vi
             .spyOn(HTMLAnchorElement.prototype, "click")
             .mockImplementation(() => {});
-
         await replaceValue(
             user,
-            screen.getByLabelText("Competition Name"),
+            screen.getByLabelText("Название соревнования"),
             "Noodle Open",
         );
         await generateScrambles(user);
+
         await user.click(
-            await screen.findByRole("button", { name: "Download Scrambles" }),
+            await screen.findByRole("button", { name: "Скачать скрамблы" }),
         );
 
         await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
         expect(download.mock.contexts[0]).toHaveAttribute(
             "download",
-            "[UNOFFICIAL] Noodle Open.zip",
+            "[НЕОФИЦИАЛЬНО] Noodle Open.zip",
         );
     });
 });
@@ -230,14 +237,14 @@ describe("logged in", () => {
         });
 
         await selectCompetition(user, firstCompetition.name);
-        await user.click(
-            screen.getByRole("button", { name: "Manual Selection" }),
-        );
+        await user.click(screen.getByRole("button", { name: "Ручной выбор" }));
 
         expect(store.getState().wcifSlice.wcif.events).toStrictEqual(
             defaultWcif.events,
         );
-        expect(screen.queryByText(/Found \d+ event/)).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/Найдено дисциплин:/),
+        ).not.toBeInTheDocument();
     });
 
     it("fetches each competition from cubingrf.org only once", async () => {

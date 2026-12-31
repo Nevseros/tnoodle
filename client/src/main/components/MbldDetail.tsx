@@ -80,7 +80,7 @@ const MbldDetail = ({ mbldWcifEvent }: MbldDetailProps) => {
                         className="col-form-label"
                         htmlFor="mbld-scrambles-amount"
                     >
-                        Select the number of scrambles
+                        Выберите количество скрамблов
                     </label>
                 </th>
                 <td>
@@ -101,7 +101,7 @@ const MbldDetail = ({ mbldWcifEvent }: MbldDetailProps) => {
             {!!mbld && !!bestMbldAttempt && mbld < bestMbldAttempt && (
                 <tr className="alert alert-warning">
                     <th colSpan={4}>
-                        {`You selected ${mbld} cubes for Multi-Blind, but there's a competitor who already tried ${bestMbldAttempt} at a competition. Proceed if you are really certain of it.`}
+                        {`Вы выбрали ${mbld} кубиков для мульти-блайнда, но участник уже пробовал ${bestMbldAttempt} на соревнованиях. Продолжайте, только если полностью уверены в этом.`}
                     </th>
                 </tr>
             )}

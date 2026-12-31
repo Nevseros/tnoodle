@@ -1,5 +1,7 @@
 package org.worldcubeassociation.tnoodle.server.model
 
+import java.util.Locale
+
 enum class EventData(val id: String, val description: String, val scrambler: PuzzleData, val legalFormats: Set<FormatData>) {
     THREE(PuzzleData.THREE, FormatData.BIG_AVERAGE_FORMATS),
     TWO(PuzzleData.TWO, FormatData.BIG_AVERAGE_FORMATS),
@@ -22,7 +24,31 @@ enum class EventData(val id: String, val description: String, val scrambler: Puz
 
     constructor(scrambler: PuzzleData, legalFormats: Set<FormatData>) : this(scrambler.id, scrambler.description, scrambler, legalFormats)
 
+    fun localizedDescription(locale: Locale): String =
+        if (locale.language == "ru") RUSSIAN_DESCRIPTIONS[id] ?: description else description
+
     companion object {
+        val RUSSIAN_DESCRIPTIONS = mapOf(
+            "333" to "Кубик 3x3x3",
+            "222" to "Кубик 2x2x2",
+            "444" to "Кубик 4x4x4",
+            "555" to "Кубик 5x5x5",
+            "666" to "Кубик 6x6x6",
+            "777" to "Кубик 7x7x7",
+            "333bf" to "3x3x3 вслепую",
+            "333fm" to "3x3x3 на количество ходов",
+            "333oh" to "3x3x3 одной рукой",
+            "clock" to "Clock",
+            "fto" to "FTO",
+            "minx" to "Мегаминкс",
+            "pyram" to "Пираминкс",
+            "skewb" to "Скьюб",
+            "sq1" to "Square-1",
+            "444bf" to "4x4x4 вслепую",
+            "555bf" to "5x5x5 вслепую",
+            "333mbf" to "Мульти-блайнд"
+        )
+
         val WCA_EVENTS = entries.associateBy { it.id }.toSortedMap()
 
         val ONE_HOUR_EVENTS = setOf(THREE_FM, THREE_MULTI_BLD)

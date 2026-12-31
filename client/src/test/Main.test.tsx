@@ -22,10 +22,12 @@ const renderMain = async () => {
 
 const openFmcTranslations = async (user: UserEvent) => {
     const fmc = within(
-        await screen.findByRole("table", { name: "3x3x3 Fewest Moves" }),
+        await screen.findByRole("table", {
+            name: "3x3x3 на количество ходов",
+        }),
     );
-    await user.selectOptions(fmc.getByLabelText("Rounds"), "1");
-    await user.click(fmc.getByRole("button", { name: "Translations" }));
+    await user.selectOptions(fmc.getByLabelText("Раунды"), "1");
+    await user.click(fmc.getByRole("button", { name: "Переводы" }));
     return fmc;
 };
 
@@ -36,20 +38,20 @@ it("only submits the form through the Generate Scrambles button", async () => {
     const fmc = await openFmcTranslations(user);
 
     // All of these live inside the form, so they must not submit it
-    await user.click(fmc.getByRole("checkbox", { name: "German" }));
+    await user.click(fmc.getByRole("checkbox", { name: "Немецкий" }));
     for (const name of [
-        "Show password",
-        "Select All",
-        "Select None",
-        "Select Suggested",
-        "Translations",
+        "Показать пароль",
+        "Выбрать все",
+        "Снять все",
+        "Выбрать рекомендуемые",
+        "Переводы",
     ]) {
         await user.click(screen.getByRole("button", { name }));
     }
     expect(routeSpy).not.toHaveBeenCalled();
 
     await user.click(
-        screen.getByRole("button", { name: "Generate Scrambles" }),
+        screen.getByRole("button", { name: "Сгенерировать скрамблы" }),
     );
     expect(routeSpy).toHaveBeenCalledTimes(1);
 });
@@ -60,21 +62,23 @@ describe("FMC translations", () => {
         const fmc = await openFmcTranslations(user);
 
         expect(fmcLanguageTags()).toEqual(suggestedTranslations);
-        expect(fmc.getByRole("checkbox", { name: "German" })).toBeChecked();
-        expect(fmc.getByRole("checkbox", { name: "French" })).not.toBeChecked();
+        expect(fmc.getByRole("checkbox", { name: "Немецкий" })).toBeChecked();
+        expect(
+            fmc.getByRole("checkbox", { name: "Французский" }),
+        ).not.toBeChecked();
     });
 
     it("can be bulk selected", async () => {
         const { user, fmcLanguageTags } = await renderMain();
         const fmc = await openFmcTranslations(user);
 
-        await user.click(fmc.getByRole("button", { name: "Select None" }));
+        await user.click(fmc.getByRole("button", { name: "Снять все" }));
         expect(fmcLanguageTags()).toEqual([]);
         expect(fmc.queryAllByRole("checkbox", { checked: true })).toHaveLength(
             0,
         );
 
-        await user.click(fmc.getByRole("button", { name: "Select All" }));
+        await user.click(fmc.getByRole("button", { name: "Выбрать все" }));
         expect(fmcLanguageTags()).toEqual([
             "da",
             "de",
@@ -103,14 +107,16 @@ describe("FMC translations", () => {
             0,
         );
 
-        await user.click(fmc.getByRole("button", { name: "Select Suggested" }));
+        await user.click(
+            fmc.getByRole("button", { name: "Выбрать рекомендуемые" }),
+        );
         expect(fmcLanguageTags()).toEqual(suggestedTranslations);
     });
 
     it("can be toggled one by one", async () => {
         const { user, fmcLanguageTags } = await renderMain();
         const fmc = await openFmcTranslations(user);
-        const japanese = fmc.getByRole("checkbox", { name: "Japanese" });
+        const japanese = fmc.getByRole("checkbox", { name: "Японский" });
 
         await user.click(japanese);
         expect(japanese).toBeChecked();

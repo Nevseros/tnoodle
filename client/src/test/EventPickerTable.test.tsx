@@ -8,6 +8,7 @@ import { defaultWcif } from "../main/util/wcif.util";
 import { eventsWithNames, mockCompetitions } from "./mock/wcif.mock.ts";
 import { renderWithProviders } from "./util/render";
 import { getProviderOrigin } from "../main/api/cubingrf.oidc";
+import { localizedEventName } from "../main/util/ru.names.util";
 
 const competitionStore = (wcif: Wcif) => {
     const store = createStore();
@@ -29,9 +30,11 @@ it("offers every WCA event for manual selection", async () => {
     await renderWithProviders(<EventPickerTable />);
 
     expect((await eventTableNames()).toSorted()).toEqual(
-        Object.values(eventsWithNames).toSorted(),
+        Object.keys(eventsWithNames)
+            .map((id) => localizedEventName(id, eventsWithNames[id]))
+            .toSorted(),
     );
-    expect(screen.queryByText(/Found \d+ event/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Найдено дисциплин:/)).not.toBeInTheDocument();
 });
 
 describe("for a competition selected from cubingrf.org", () => {
@@ -42,8 +45,8 @@ describe("for a competition selected from cubingrf.org", () => {
             store: competitionStore(competition),
         });
 
-        const competitionEventNames = competition.events.map(
-            (event) => eventsWithNames[event.id],
+        const competitionEventNames = competition.events.map((event) =>
+            localizedEventName(event.id, eventsWithNames[event.id]),
         );
 
         expect((await eventTableNames()).toSorted()).toEqual(
@@ -51,7 +54,7 @@ describe("for a competition selected from cubingrf.org", () => {
         );
         expect(
             screen.getByText(
-                `Found ${competition.events.length} events for ${competition.name}.`,
+                `Найдено дисциплин: ${competition.events.length} (соревнование «${competition.name}»).`,
             ),
         ).toBeInTheDocument();
     });
@@ -79,7 +82,9 @@ describe("for a competition selected from cubingrf.org", () => {
         });
 
         expect(
-            await screen.findByText("Found 1 event for Tiny Open."),
+            await screen.findByText(
+                "Найдено дисциплин: 1 (соревнование «Tiny Open»).",
+            ),
         ).toBeInTheDocument();
     });
 });

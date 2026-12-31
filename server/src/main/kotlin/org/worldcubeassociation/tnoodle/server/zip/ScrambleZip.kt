@@ -1,6 +1,7 @@
 package org.worldcubeassociation.tnoodle.server.zip
 
 import org.worldcubeassociation.tnoodle.server.pdf.ScrambleSheet
+import org.worldcubeassociation.tnoodle.server.wcif.WCIFDataBuilder
 import org.worldcubeassociation.tnoodle.server.wcif.model.Competition
 import org.worldcubeassociation.tnoodle.server.wcif.util.MatchedActivity
 import org.worldcubeassociation.tnoodle.server.wcif.util.MatchedActivity.Companion.orderedScrambleSheets
@@ -14,7 +15,8 @@ data class ScrambleZip(
     val competition: Competition,
     val namedSheets: Map<String, ScrambleSheet>,
     val fmcTranslations: List<Locale>,
-    val watermark: String?
+    val watermark: String?,
+    val locale: Locale = WCIFDataBuilder.PDF_LOCALE
 ) {
     private val globalTitle get() = competition.shortName
 
@@ -30,7 +32,7 @@ data class ScrambleZip(
         val interchangeFolder = InterchangeFolder(competition, namedSheets, globalTitle)
         val interchangeFolderNode = interchangeFolder.assemble(generationDate, versionTag, generationUrl)
 
-        val printingFolder = PrintingFolder(competition, namedSheets, fmcTranslations, watermark)
+        val printingFolder = PrintingFolder(competition, namedSheets, fmcTranslations, watermark, locale)
         val printingFolderNode = printingFolder.assemble(pdfPassword)
 
         val passcodeListingTxt = writePasscodeTemplate(namedSheets.toList())

@@ -23,6 +23,7 @@ version.tnoodle
 *.hprof
 gradle.properties
 **/*.pkcs8.pem
+server/src/main/resources/signature/
 
 .idea/
 .vscode/

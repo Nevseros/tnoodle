@@ -58,6 +58,10 @@ const SideBar = () => {
     const [me, setMe] = useState<User>();
     const [upcomingCompetitions, setUpcomingCompetitions] =
         useState<CompetitionSummary[]>();
+    const [userError, setUserError] = useState<string>();
+    const [competitionsError, setCompetitionsError] = useState<string>();
+    const [competitionInfoError, setCompetitionInfoError] = useState<string>();
+    const [reloadToken, setReloadToken] = useState(0);
 
     const [isOpen, setIsOpen] = useState(true);
 
@@ -78,6 +82,8 @@ const SideBar = () => {
         if (!oidcAuth.isAuthenticated) {
             setMe(undefined);
             setUpcomingCompetitions(undefined);
+            setUserError(undefined);
+            setCompetitionsError(undefined);
 
             return;
         }
@@ -86,20 +92,36 @@ const SideBar = () => {
 
         if (!me) {
             setLoadingUser(true);
+            setUserError(undefined);
 
             fetchMe()
                 .then((response) => setMe(response.me))
+                .catch(() =>
+                    setUserError("Не удалось загрузить данные пользователя."),
+                )
                 .finally(() => setLoadingUser(false));
         }
 
         if (!upcomingCompetitions) {
             setLoadingCompetitions(true);
+            setCompetitionsError(undefined);
 
             fetchCompetitions()
                 .then((response) => setUpcomingCompetitions(response))
+                .catch(() =>
+                    setCompetitionsError(
+                        "Не удалось загрузить список соревнований.",
+                    ),
+                )
                 .finally(() => setLoadingCompetitions(false));
         }
-    }, [upcomingCompetitions, me, oidcAuth.isAuthenticated, oidcAuth.user]);
+    }, [
+        upcomingCompetitions,
+        me,
+        oidcAuth.isAuthenticated,
+        oidcAuth.user,
+        reloadToken,
+    ]);
 
     const competitions = useMemo(() => {
         if (
@@ -126,9 +148,6 @@ const SideBar = () => {
     }, [wcif, upcomingCompetitions]);
 
     const dispatch = useDispatch();
-
-    const pluralize = (string: string, number: number) =>
-        string + (number > 1 ? "s" : "");
 
     const handleManualSelection = () => {
         dispatch(setIsManualSelection(true));
@@ -230,6 +249,7 @@ const SideBar = () => {
                 configure({ bearer: oidcAuth.user?.access_token });
 
                 setLoadingCompetitionInfo(true);
+                setCompetitionInfoError(undefined);
 
                 loadWcif(competitionId)
                     .then(({ wcif, official }) => {
@@ -244,6 +264,11 @@ const SideBar = () => {
                         getAndCacheSuggestedFmcTranslations(wcif);
                         getAndCacheBestMbldAttempt(wcif);
                     })
+                    .catch(() =>
+                        setCompetitionInfoError(
+                            "Не удалось загрузить данные соревнования.",
+                        ),
+                    )
                     .finally(() => setLoadingCompetitionInfo(false));
             }
         },
@@ -288,18 +313,13 @@ const SideBar = () => {
                     }
                     disabled={generatingScrambles}
                 >
-                    Log {oidcAuth.isAuthenticated ? "Out" : "In"}
+                    {oidcAuth.isAuthenticated ? "Выйти" : "Войти"}
                 </button>
                 {!!me && (
                     <p className="text-white">
-                        Welcome, {me.name}.
-                        {!!competitions &&
-                            ` You have ${
-                                competitions.length
-                            } manageable ${pluralize(
-                                " competition",
-                                competitions.length,
-                            )} upcoming.`}
+                        Здравствуйте, {me.name}!
+                        <br />
+                        Доступно соревнований: {competitions.length}
                     </p>
                 )}
             </div>
@@ -315,17 +335,53 @@ const SideBar = () => {
 
     const loadingArea = () => {
         if (loadingUser) {
-            return loadingElement("Loading user");
+            return loadingElement("Загрузка пользователя");
         }
 
         if (loadingCompetitions) {
-            return loadingElement("Loading competitions");
+            return loadingElement("Загрузка списка соревнований");
         }
 
         if (loadingCompetitionInfo) {
-            return loadingElement("Loading competition information");
+            return loadingElement("Загрузка информации о соревновании");
         }
     };
+
+    const retryButton = (onClick: () => void) => (
+        <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onClick}
+            disabled={generatingScrambles}
+        >
+            Повторить
+        </button>
+    );
+
+    const errorsArea = () => (
+        <>
+            {!!userError && (
+                <div className="text-warning" role="alert">
+                    <p className="m-0">{userError}</p>
+                    {retryButton(() => setReloadToken((token) => token + 1))}
+                </div>
+            )}
+            {!!competitionsError && (
+                <div className="text-warning" role="alert">
+                    <p className="m-0">{competitionsError}</p>
+                    {retryButton(() => setReloadToken((token) => token + 1))}
+                </div>
+            )}
+            {!!competitionInfoError && (
+                <div className="text-warning" role="alert">
+                    <p className="m-0">{competitionInfoError}</p>
+                    {retryButton(() =>
+                        loadCompetition(getQueryParameter("competitionId")),
+                    )}
+                </div>
+            )}
+        </>
+    );
 
     const settingsArea = () => (
         <div className="form-check form-switch text-white">
@@ -339,7 +395,7 @@ const SideBar = () => {
                 onChange={(e) => dispatch(setShowColorPicker(e.target.checked))}
             />
             <label className="form-check-label" htmlFor="colorPicker">
-                Show color scheme pickers
+                Показать выбор цветов граней
             </label>
         </div>
     );
@@ -350,7 +406,7 @@ const SideBar = () => {
                 <img
                     className="tnoodle-logo mt-2"
                     src={logo}
-                    alt="TNoodle logo"
+                    alt="Логотип TNoodle"
                 />
                 <h1 className="display-3" id="title">
                     TNoodle
@@ -360,7 +416,7 @@ const SideBar = () => {
                     className="btn btn-primary btn-lg btn-outline-light ms-auto d-lg-none"
                     onClick={() => setIsOpen(!isOpen)}
                     disabled={generatingScrambles}
-                    aria-label="Toggle menu"
+                    aria-label="Переключить меню"
                     aria-expanded={isOpen}
                 >
                     <svg
@@ -384,7 +440,8 @@ const SideBar = () => {
                     {settingsArea()}
                     {!!competitions && (
                         <div className="vstack gap-2">
-                            {competitions.length > 0 && (
+                            {(competitions.length > 0 ||
+                                !!competitionsError) && (
                                 <button
                                     id="manual-selection-button"
                                     type="button"
@@ -392,7 +449,7 @@ const SideBar = () => {
                                     onClick={handleManualSelection}
                                     disabled={generatingScrambles}
                                 >
-                                    Manual Selection
+                                    Ручной выбор
                                 </button>
                             )}
                             <div className="btn-group-vertical" role="group">
@@ -415,6 +472,7 @@ const SideBar = () => {
                             {loadingArea()}
                         </div>
                     )}
+                    {errorsArea()}
                     {logInButton()}
                 </div>
             </Collapse>

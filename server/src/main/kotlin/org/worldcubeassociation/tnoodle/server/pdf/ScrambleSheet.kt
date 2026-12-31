@@ -27,13 +27,14 @@ abstract class ScrambleSheet(
     val localPasscode by lazy { randomPasscode() }
 
     val title get() = activityCode.compileTitleString(locale)
+    val fileTitle get() = activityCode.compileTitleString(Locale.ENGLISH)
 
     private fun compile(): Document {
         return document {
             title = this@ScrambleSheet.title
             watermark = this@ScrambleSheet.watermark
 
-            outlineGroup = listOfNotNull(activityCode.eventModel?.description)
+            outlineGroup = listOfNotNull(activityCode.eventModel?.localizedDescription(locale))
 
             writeContents()
         }

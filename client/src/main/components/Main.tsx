@@ -88,7 +88,7 @@ const Main = () => {
     const downloadZip = (blob: Blob) => {
         // We use the unofficialZip to stamp .zip in order to prevent delegates / organizers mistakes.
         // If TNoodle version is not official (as per VersionInfo), the competition is not official
-        // on cubingrf.org, or staging is used, add a [UNOFFICIAL] prefix.
+        // on cubingrf.org, or staging is used, add a [НЕОФИЦИАЛЬНО] prefix.
         let frontendStatusExtension = wcif.extensions.find(
             (ext) => ext.id === frontendStatusExtensionId,
         );
@@ -106,7 +106,7 @@ const Main = () => {
             !officialZipStatus || isManualSelection || isUsingStaging();
 
         let fileName =
-            (isUnofficialZip ? "[UNOFFICIAL] " : "") +
+            (isUnofficialZip ? "[НЕОФИЦИАЛЬНО] " : "") +
             competitionNameFileZip +
             ".zip";
 
@@ -130,17 +130,17 @@ const Main = () => {
             return (
                 <button
                     className="btn btn-primary button-transparent form-control"
-                    title="Wait until the process is done"
+                    title="Подождите завершения генерации"
                     disabled
                 >
-                    Generating Scrambles
+                    Генерация скрамблов...
                 </button>
             );
         }
         if (!!fileZip) {
             return (
                 <button type="submit" className="btn btn-success form-control">
-                    Download Scrambles
+                    Скачать скрамблы
                 </button>
             );
         }
@@ -168,13 +168,13 @@ const Main = () => {
                 disabled={disableScrambleButton}
                 title={
                     !anyEventHasRounds
-                        ? "No events selected."
+                        ? "Не выбраны дисциплины."
                         : isOnlineLocked
-                          ? "You must be logged in and pick a competition"
+                          ? "Необходимо войти в аккаунт и выбрать соревнование"
                           : ""
                 }
             >
-                Generate Scrambles
+                Сгенерировать скрамблы
             </button>
         );
     };

@@ -44,12 +44,12 @@ const EntryInterface = () => {
                     className="form-label fw-bold"
                     htmlFor="competition-name"
                 >
-                    Competition Name
+                    Название соревнования
                 </label>
                 <input
                     id="competition-name"
                     className="form-control"
-                    placeholder="Competition Name"
+                    placeholder="Название соревнования"
                     onChange={(e) =>
                         handleCompetitionNameChange(e.target.value)
                     }
@@ -61,13 +61,13 @@ const EntryInterface = () => {
 
             <div className="col-sm-4 text-start">
                 <label className="form-label fw-bold" htmlFor="password">
-                    Password
+                    Пароль
                 </label>
                 <div className="input-group">
                     <input
                         id="password"
                         className="form-control"
-                        placeholder="Password"
+                        placeholder="Пароль"
                         type={showPassword ? "" : "password"}
                         onChange={(e) => handlePasswordChange(e.target.value)}
                         value={password}
@@ -78,7 +78,7 @@ const EntryInterface = () => {
                         className="input-group-text"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={
-                            showPassword ? "Hide password" : "Show password"
+                            showPassword ? "Скрыть пароль" : "Показать пароль"
                         }
                     >
                         {showPassword ? <FaEye /> : <FaEyeSlash />}

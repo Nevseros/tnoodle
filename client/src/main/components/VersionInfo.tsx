@@ -92,7 +92,12 @@ const VersionInfo = () => {
                 isOfficialCompetition,
             },
         };
-    }, [isManualSelection, isOfficialCompetition, signatureValid, versionAllowed]);
+    }, [
+        isManualSelection,
+        isOfficialCompetition,
+        signatureValid,
+        versionAllowed,
+    ]);
 
     useEffect(() => {
         setExtensionLazily(
@@ -114,20 +119,20 @@ const VersionInfo = () => {
         if (versionAllowed) {
             return (
                 <div className="alert alert-info m-0" role="alert">
-                    You are running {runningVersion}, which is still allowed,
-                    but you should upgrade to {currentTnoodle.name} available{" "}
-                    <a href={currentTnoodle.download}>here</a> as soon as
-                    possible.
+                    Вы используете версию {runningVersion} — она всё ещё
+                    допустима, но рекомендуем обновиться до{" "}
+                    {currentTnoodle.name}, доступной{" "}
+                    <a href={currentTnoodle.download}>здесь</a>.
                 </div>
             );
         }
 
         return (
             <div className="alert alert-danger m-0" role="alert">
-                You are running {runningVersion}, which is not allowed. Do not
-                use scrambles generated in any official competition and consider
-                downloading the latest version{" "}
-                <a href={currentTnoodle.download}>here</a>.
+                Вы используете версию {runningVersion}, которая не допускается.
+                Не используйте скрамблы из неё на официальных соревнованиях и
+                скачайте последнюю версию{" "}
+                <a href={currentTnoodle.download}>здесь</a>.
             </div>
         );
     }
@@ -136,10 +141,9 @@ const VersionInfo = () => {
     if (!signatureValid) {
         return (
             <div className="alert alert-danger m-0" role="alert">
-                You are running an unsigned TNoodle release. Do not use
-                scrambles generated in any official competition and consider
-                downloading the official program{" "}
-                <a href={currentTnoodle.download}>here</a>
+                Вы используете неподписанную сборку TNoodle. Не используйте её
+                скрамблы на официальных соревнованиях и скачайте официальную
+                программу <a href={currentTnoodle.download}>здесь</a>.
             </div>
         );
     }
@@ -147,8 +151,8 @@ const VersionInfo = () => {
     if (!isManualSelection && !isOfficialCompetition) {
         return (
             <div className="alert alert-warning m-0" role="alert">
-                This competition is not published as official on cubingrf.org.
-                Scrambles will be marked as UNOFFICIAL.
+                Это соревнование не опубликовано как официальное на
+                cubingrf.org. Имя архива будет помечено [НЕОФИЦИАЛЬНО].
             </div>
         );
     }

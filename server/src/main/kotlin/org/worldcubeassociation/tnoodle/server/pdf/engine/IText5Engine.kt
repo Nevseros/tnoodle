@@ -27,6 +27,8 @@ import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.roundToInt
 
+private const val HEADER_FOOTER_MAX_FONT_SIZE = 12f
+private const val HEADER_FOOTER_MIN_FONT_SIZE = 5f
 
 object IText5Engine {
     init {
@@ -44,8 +46,9 @@ object IText5Engine {
         val baos = ByteArrayOutputStream()
         val creationDate = LocalDate.now() // TODO pass in from the outside world?
 
-        val fontIndex = doc.exposeFontNames()
+        val fontIndex = (doc.exposeFontNames() + Font.SANS_SERIF).distinct()
             .associateWith { BaseFont.createFont("fonts/$it.ttf", BaseFont.IDENTITY_H, BaseFont.EMBEDDED) }
+        val headerFooterFont = BaseFont.createFont("fonts/${Font.SANS_SERIF}.ttf", BaseFont.IDENTITY_H, BaseFont.EMBEDDED)
 
         val writer = PdfWriter.getInstance(pdfDocument, baos)
 
@@ -88,16 +91,16 @@ object IText5Engine {
             val footerHeight = 3 * page.marginBottom.toFloat() / 4
 
             if (doc.showHeaderTimestamp)
-                cb.showHeaderLeft(creationDate.toString(), itextPageSize, headerHeight, page.marginLeft.toFloat())
+                cb.showHeaderLeft(creationDate.toString(), itextPageSize, headerHeight, page.marginLeft.toFloat(), headerFooterFont)
 
             if (page.headerLines != null)
-                cb.showHeaderCenter(page.headerLines.first, page.headerLines.second, itextPageSize, headerHeight)
+                cb.showHeaderCenter(page.headerLines.first, page.headerLines.second, itextPageSize, headerHeight, headerFooterFont)
 
             if (doc.showPageNumbers)
-                cb.showHeaderRight("${n + 1}/${doc.pages.size}", itextPageSize, headerHeight, page.marginRight.toFloat())
+                cb.showHeaderRight("${n + 1}/${doc.pages.size}", itextPageSize, headerHeight, page.marginRight.toFloat(), headerFooterFont)
 
             if (page.footerLine != null)
-                cb.showFooterCenter(page.footerLine, itextPageSize, footerHeight)
+                cb.showFooterCenter(page.footerLine, itextPageSize, footerHeight, headerFooterFont)
 
             pdfDocument.newPage()
         }
@@ -107,28 +110,36 @@ object IText5Engine {
         return baos.toByteArray()
     }
 
-    private fun PdfContentByte.showHeaderLeft(text: String, pageSize: Rectangle, headerHeight: Float, marginLeft: Float) {
-        writeTextOutOfBounds(text, 2 * marginLeft, pageSize.height - headerHeight)
+    private fun PdfContentByte.showHeaderLeft(text: String, pageSize: Rectangle, headerHeight: Float, marginLeft: Float, font: BaseFont) {
+        writeTextOutOfBounds(text, font, 2 * marginLeft, pageSize.height - headerHeight, 2 * marginLeft * 1.5f)
     }
 
-    private fun PdfContentByte.showHeaderRight(text: String, pageSize: Rectangle, headerHeight: Float, marginRight: Float) {
-        writeTextOutOfBounds(text, pageSize.width - 2 * marginRight, pageSize.height - headerHeight)
+    private fun PdfContentByte.showHeaderRight(text: String, pageSize: Rectangle, headerHeight: Float, marginRight: Float, font: BaseFont) {
+        writeTextOutOfBounds(text, font, pageSize.width - 2 * marginRight, pageSize.height - headerHeight, 2 * marginRight * 1.5f)
     }
 
-    private fun PdfContentByte.showHeaderCenter(lineOne: String, lineTwo: String, pageSize: Rectangle, headerHeight: Float) {
-        writeTextOutOfBounds(lineOne, pageSize.width / 2, pageSize.top - 2 * headerHeight / 3)
-        writeTextOutOfBounds(lineTwo, pageSize.width / 2, pageSize.top - headerHeight)
+    private fun PdfContentByte.showHeaderCenter(lineOne: String, lineTwo: String, pageSize: Rectangle, headerHeight: Float, font: BaseFont) {
+        val maxCenterWidth = pageSize.width * 0.64f
+        writeTextOutOfBounds(lineOne, font, pageSize.width / 2, pageSize.top - 2 * headerHeight / 3, maxCenterWidth)
+        writeTextOutOfBounds(lineTwo, font, pageSize.width / 2, pageSize.top - headerHeight, maxCenterWidth)
     }
 
-    private fun PdfContentByte.showFooterCenter(line: String, pageSize: Rectangle, footerHeight: Float) {
-        writeTextOutOfBounds(line, pageSize.width / 2, pageSize.bottom + footerHeight)
+    private fun PdfContentByte.showFooterCenter(line: String, pageSize: Rectangle, footerHeight: Float, font: BaseFont) {
+        writeTextOutOfBounds(line, font, pageSize.width / 2, pageSize.bottom + footerHeight, pageSize.width * 0.8f)
     }
 
-    private fun PdfContentByte.writeTextOutOfBounds(text: String, horizontalPos: Float, verticalPos: Float) {
+    private fun PdfContentByte.writeTextOutOfBounds(text: String, font: BaseFont, horizontalPos: Float, verticalPos: Float, maxWidth: Float) {
+        if (text.isEmpty()) return
+
+        var fontSize = HEADER_FOOTER_MAX_FONT_SIZE
+        while (fontSize > HEADER_FOOTER_MIN_FONT_SIZE && font.getWidthPoint(text, fontSize) > maxWidth) {
+            fontSize -= 0.5f
+        }
+
         ColumnText.showTextAligned(
             this,
             com.itextpdf.text.Element.ALIGN_CENTER,
-            Phrase(text),
+            com.itextpdf.text.Phrase(text, com.itextpdf.text.Font(font, fontSize)),
             horizontalPos,
             verticalPos,
             0f
@@ -308,10 +319,8 @@ object IText5Engine {
         val convertedBackground = text.background?.let { convertColor(it) }
         itextChunk.setBackground(convertedBackground)
 
-        fontIndex[text.fontName]?.let { itextChunk.font = com.itextpdf.text.Font(it) }
-
-        itextChunk.font.size = text.fontSize
-        itextChunk.font.style = convertFontStyle(text.fontWeight)
+        val baseFont = fontIndex.getValue(text.fontName ?: Font.SANS_SERIF)
+        itextChunk.font = com.itextpdf.text.Font(baseFont, text.fontSize, convertFontStyle(text.fontWeight))
 
         return Phrase(itextChunk)
     }

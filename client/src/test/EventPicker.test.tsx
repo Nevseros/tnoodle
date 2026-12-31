@@ -21,20 +21,20 @@ const eventTable = (name: string) => screen.findByRole("table", { name });
 describe("rounds", () => {
     it("adds and removes rounds with default settings", async () => {
         const { store, user } = await renderEvents();
-        const cube = within(await eventTable("3x3x3"));
+        const cube = within(await eventTable("Кубик 3x3x3"));
 
-        await user.selectOptions(cube.getByLabelText("Rounds"), "4");
+        await user.selectOptions(cube.getByLabelText("Раунды"), "4");
 
-        expect(cube.getByLabelText("Round 4 scramble sets")).toHaveValue(1);
-        expect(cube.getByLabelText("Round 4 copies")).toHaveValue(1);
+        expect(cube.getByLabelText("Раунд 4: наборы скрамблов")).toHaveValue(1);
+        expect(cube.getByLabelText("Раунд 4: копии")).toHaveValue(1);
         expect(getRounds(store.getState().wcifSlice.wcif, "333")).toHaveLength(
             4,
         );
 
-        await user.selectOptions(cube.getByLabelText("Rounds"), "3");
+        await user.selectOptions(cube.getByLabelText("Раунды"), "3");
 
         expect(
-            cube.queryByLabelText("Round 4 scramble sets"),
+            cube.queryByLabelText("Раунд 4: наборы скрамблов"),
         ).not.toBeInTheDocument();
         expect(getRounds(store.getState().wcifSlice.wcif, "333")).toHaveLength(
             3,
@@ -43,16 +43,16 @@ describe("rounds", () => {
 
     it("stores edits to a single round", async () => {
         const { store, user } = await renderEvents();
-        const cube = within(await eventTable("3x3x3"));
+        const cube = within(await eventTable("Кубик 3x3x3"));
 
-        await user.selectOptions(cube.getByLabelText("Rounds"), "2");
-        await user.selectOptions(cube.getByLabelText("Round 2 format"), "Bo3");
+        await user.selectOptions(cube.getByLabelText("Раунды"), "2");
+        await user.selectOptions(cube.getByLabelText("Раунд 2: формат"), "Bo3");
         await replaceValue(
             user,
-            cube.getByLabelText("Round 2 scramble sets"),
+            cube.getByLabelText("Раунд 2: наборы скрамблов"),
             3,
         );
-        await replaceValue(user, cube.getByLabelText("Round 2 copies"), 5);
+        await replaceValue(user, cube.getByLabelText("Раунд 2: копии"), 5);
 
         const { wcif } = store.getState().wcifSlice;
         const [first, second] = getRounds(wcif, "333");
@@ -69,19 +69,19 @@ describe("rounds", () => {
         store.dispatch(setIsManualSelection(false));
 
         await renderEvents(store);
-        const cube = within(await eventTable("3x3x3"));
+        const cube = within(await eventTable("Кубик 3x3x3"));
 
-        expect(cube.getByLabelText("Rounds")).toBeDisabled();
-        expect(cube.getByLabelText("Round 1 format")).toBeDisabled();
-        expect(cube.getByLabelText("Round 1 scramble sets")).toBeDisabled();
-        expect(cube.getByLabelText("Round 1 copies")).toBeEnabled();
+        expect(cube.getByLabelText("Раунды")).toBeDisabled();
+        expect(cube.getByLabelText("Раунд 1: формат")).toBeDisabled();
+        expect(cube.getByLabelText("Раунд 1: наборы скрамблов")).toBeDisabled();
+        expect(cube.getByLabelText("Раунд 1: копии")).toBeEnabled();
     });
 });
 
 describe("progress bar", () => {
     it("tracks scramble generation for the event", async () => {
         const { store } = await renderEvents();
-        const cube = within(await eventTable("3x3x3"));
+        const cube = within(await eventTable("Кубик 3x3x3"));
 
         expect(cube.queryByRole("progressbar")).not.toBeInTheDocument();
 
@@ -116,12 +116,12 @@ describe("progress bar", () => {
 describe("multi-blind", () => {
     it("stores the requested number of cubes", async () => {
         const { store, user } = await renderEvents();
-        const mbld = within(await eventTable("3x3x3 Multiple Blindfolded"));
+        const mbld = within(await eventTable("Мульти-блайнд"));
 
-        await user.selectOptions(mbld.getByLabelText("Rounds"), "1");
+        await user.selectOptions(mbld.getByLabelText("Раунды"), "1");
         await replaceValue(
             user,
-            mbld.getByLabelText("Select the number of scrambles"),
+            mbld.getByLabelText("Выберите количество скрамблов"),
             70,
         );
 
@@ -133,18 +133,20 @@ describe("multi-blind", () => {
         store.dispatch(setBestMbldAttempt(60));
 
         const { user } = await renderEvents(store);
-        const mbld = within(await eventTable("3x3x3 Multiple Blindfolded"));
+        const mbld = within(await eventTable("Мульти-блайнд"));
 
-        await user.selectOptions(mbld.getByLabelText("Rounds"), "1");
-        const cubes = mbld.getByLabelText("Select the number of scrambles");
+        await user.selectOptions(mbld.getByLabelText("Раунды"), "1");
+        const cubes = mbld.getByLabelText("Выберите количество скрамблов");
 
         await replaceValue(user, cubes, 60);
-        expect(mbld.queryByText(/already tried/)).not.toBeInTheDocument();
+        expect(
+            mbld.queryByText(/участник уже пробовал/),
+        ).not.toBeInTheDocument();
 
         await replaceValue(user, cubes, 50);
         expect(
             mbld.getByText(
-                "You selected 50 cubes for Multi-Blind, but there's a competitor who already tried 60 at a competition. Proceed if you are really certain of it.",
+                "Вы выбрали 50 кубиков для мульти-блайнда, но участник уже пробовал 60 на соревнованиях. Продолжайте, только если полностью уверены в этом.",
             ),
         ).toBeInTheDocument();
     });

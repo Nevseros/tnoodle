@@ -18,10 +18,12 @@ import java.time.LocalDateTime
 import java.util.*
 
 object WCIFDataBuilder {
-    const val WATERMARK_STAGING = "STAGING"
-    const val WATERMARK_OUTDATED = "OUTDATED"
-    const val WATERMARK_UNOFFICIAL = "UNOFFICIAL"
-    const val WATERMARK_MANUAL = "MANUAL"
+    const val WATERMARK_STAGING = "ТЕСТОВАЯ"
+    const val WATERMARK_OUTDATED = "УСТАРЕВШАЯ"
+    const val WATERMARK_UNOFFICIAL = "НЕОФИЦИАЛЬНО"
+    const val WATERMARK_MANUAL = "РУЧНОЙ"
+
+    val PDF_LOCALE: Locale = Locale.forLanguageTag("ru")
 
     fun Competition.toDocuments(
         versionTag: String,
@@ -156,7 +158,7 @@ object WCIFDataBuilder {
         generationUrl: String
     ): ZipArchive {
         val drawingData = wcif.toDocuments(versionTag, locale)
-        val namedSheets = drawingData.withUniqueTitles { it.title }
+        val namedSheets = drawingData.withUniqueTitles { it.fileTitle }
 
         val frontendStatus = wcif.findExtension<TNoodleStatusExtension>()
         val frontendWatermark = frontendStatus?.pickWatermarkPhrase()
@@ -166,7 +168,7 @@ object WCIFDataBuilder {
             ?.languageTags.orEmpty()
             .mapNotNull { Translate.LOCALES_BY_LANG_TAG[it] }
 
-        val scrambleZip = ScrambleZip(wcif, namedSheets, fmcTranslations, frontendWatermark)
+        val scrambleZip = ScrambleZip(wcif, namedSheets, fmcTranslations, frontendWatermark, locale)
 
         return scrambleZip.assemble(generationDate, versionTag, pdfPassword, generationUrl)
     }

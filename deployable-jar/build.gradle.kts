@@ -55,6 +55,8 @@ application {
 }
 
 tasks.create("registerManifest") {
+    mustRunAfter(":registerReleaseTag")
+
     tasks.withType<Jar> {
         dependsOn(this@create)
     }

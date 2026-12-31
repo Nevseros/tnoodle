@@ -60,20 +60,19 @@ const EventPickerTable = () => {
             <div className="row">
                 <div className="col-12">
                     <p>
-                        Found {wcif.events.length} event
-                        {wcif.events.length > 1 ? "s" : ""} for {wcif.name}.
+                        Найдено дисциплин: {wcif.events.length} (соревнование «
+                        {wcif.name}»).
                     </p>
                     <p>
-                        You can view and change the rounds over on{" "}
+                        Просмотреть и изменить раунды можно на сайте{" "}
                         <a
                             href={`${getProviderOrigin()}/competitions/${wcif.id}/rounds`}
                         >
-                            {" "}
                             cubingrf.org
                         </a>
                         .{" "}
                         <strong>
-                            Refresh this page after making any changes on
+                            Обновите эту страницу после внесения изменений на
                             cubingrf.org.
                         </strong>
                     </p>

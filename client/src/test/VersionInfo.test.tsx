@@ -32,9 +32,9 @@ it("asks to upgrade when the version is outdated but still allowed", async () =>
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-        "You are running TNoodle-RSF-1.0.0, which is still allowed, but you should upgrade to TNoodle-RSF-1.2.3",
+        "Вы используете версию TNoodle-RSF-1.0.0 — она всё ещё допустима, но рекомендуем обновиться до TNoodle-RSF-1.2.3, доступной здесь.",
     );
-    expect(screen.getByRole("link", { name: "here" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "здесь" })).toHaveAttribute(
         "href",
         "https://cubingrf.org/scrambles/tnoodle.jar",
     );
@@ -46,7 +46,7 @@ it("forbids versions that are no longer allowed", async () => {
     ]);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-        "You are running TNoodle-RSF-1.0.0, which is not allowed.",
+        "Вы используете версию TNoodle-RSF-1.0.0, которая не допускается.",
     );
 });
 
@@ -59,7 +59,7 @@ it.each([
         await renderVersionInfo(runningVersion, ["TNoodle-RSF-1.2.3"]);
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "You are running an unsigned TNoodle release.",
+            "Вы используете неподписанную сборку TNoodle.",
         );
     },
 );

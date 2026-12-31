@@ -2,7 +2,6 @@ package org.worldcubeassociation.tnoodle.server.pdf
 
 import org.worldcubeassociation.tnoodle.server.wcif.model.ActivityCode
 import org.worldcubeassociation.tnoodle.server.wcif.model.Scramble
-import org.worldcubeassociation.tnoodle.server.Translate
 import org.worldcubeassociation.tnoodle.server.pdf.model.dsl.DocumentBuilder
 import org.worldcubeassociation.tnoodle.server.pdf.model.dsl.PageBuilder
 import org.worldcubeassociation.tnoodle.server.pdf.model.properties.Alignment
@@ -39,7 +38,7 @@ class FmcCutoutSheet(
 
         val title = "$activityTitle $scrambleSuffix".trim()
 
-        val baseFont = Font.fontForLocale(Translate.DEFAULT_LOCALE)
+        val baseFont = Font.fontForLocale(locale)
         val localFont = Font.fontForLocale(locale)
 
         val actualWidthIn = availableWidthIn

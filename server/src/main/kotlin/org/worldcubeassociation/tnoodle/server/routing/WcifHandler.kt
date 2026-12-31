@@ -9,7 +9,6 @@ import org.worldcubeassociation.tnoodle.server.RouteHandler
 import org.worldcubeassociation.tnoodle.server.serial.JsonConfig
 import org.worldcubeassociation.tnoodle.server.ServerEnvironmentConfig
 import org.worldcubeassociation.tnoodle.server.model.EventData
-import org.worldcubeassociation.tnoodle.server.Translate
 import org.worldcubeassociation.tnoodle.server.exceptions.BadWcifParameterException
 import org.worldcubeassociation.tnoodle.server.job.JobSchedulingHandler.registerJobPaths
 import org.worldcubeassociation.tnoodle.server.job.LongRunningJob
@@ -132,8 +131,7 @@ class WcifHandler(val environmentConfig: ServerEnvironmentConfig) : RouteHandler
                     val pdfPassword = req.request.pdfPassword
                     val zipPassword = req.request.zipPassword
 
-                    // TODO GB allow building ZIPs in languages other than English?
-                    val zip = WCIFDataBuilder.wcifToZip(wcif, pdfPassword, versionTag, Translate.DEFAULT_LOCALE, generationDate, generationUrl)
+                    val zip = WCIFDataBuilder.wcifToZip(wcif, pdfPassword, versionTag, WCIFDataBuilder.PDF_LOCALE, generationDate, generationUrl)
                     val bytes = zip.compress(zipPassword)
 
                     backend.onProgress(WORKER_PDF)

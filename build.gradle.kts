@@ -90,10 +90,14 @@ tasks.register<ProGuardTask>("minifyRelease") {
 }
 
 tasks.register("buildOfficial") {
-    description = "Generate an official WCA release artifact."
-    group = "WCA"
+    description = "Generate an official RSF release artifact."
+    group = "RSF"
 
     dependsOn("registerReleaseTag", ":$releaseProject:shadowJar")
+}
+
+tasks.matching { it.name == "processResources" }.configureEach {
+    mustRunAfter(":registerReleaseTag")
 }
 
 tasks.register<JavaExec>("runOfficial") {

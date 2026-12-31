@@ -22,6 +22,10 @@ import SVG from "react-inlinesvg";
 import SchemeColorPicker from "./SchemeColorPicker";
 import _ from "lodash";
 import { setExtensionLazily, findExtension } from "../util/extension.util";
+import {
+    localizedEventName,
+    localizedFormatDescription,
+} from "../util/ru.names.util";
 
 interface EventPickerProps {
     wcaEvent: WcaEvent;
@@ -332,7 +336,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                         }
                                         disabled={generatingScrambles}
                                     >
-                                        Reset to default
+                                        Сбросить по умолчанию
                                     </button>
                                     {samePuzzleEvents.length > 0 && (
                                         <button
@@ -348,7 +352,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                             }
                                             disabled={generatingScrambles}
                                         >
-                                            Propagate to puzzle
+                                            Применить к головоломке
                                         </button>
                                     )}
                                     {samePuzzleGroupEvents.length > 0 && (
@@ -365,7 +369,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                             }
                                             disabled={generatingScrambles}
                                         >
-                                            Propagate to group
+                                            Применить к группе
                                         </button>
                                     )}
                                 </td>
@@ -384,9 +388,9 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
         return (
             <tr className="table-light">
                 <th scope="col">#</th>
-                <th scope="col">Format</th>
-                <th scope="col">Scramble Sets</th>
-                <th scope="col">Copies</th>
+                <th scope="col">Формат</th>
+                <th scope="col">Наборы скрамблов</th>
+                <th scope="col">Копии</th>
             </tr>
         );
     };
@@ -413,7 +417,13 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                             <td className="align-middle">
                                 <select
                                     className="form-control"
-                                    aria-label={`Round ${i + 1} format`}
+                                    aria-label={`Раунд ${i + 1}: формат`}
+                                    title={localizedFormatDescription(
+                                        wcaFormats?.find(
+                                            (f) =>
+                                                f.id === wcifRounds[i].format,
+                                        )?.name ?? "",
+                                    )}
                                     value={wcifRounds[i].format}
                                     onChange={(evt) =>
                                         handleGeneralRoundChange(
@@ -429,7 +439,15 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                     }
                                 >
                                     {wcaEvent.format_ids.map((format) => (
-                                        <option key={format} value={format}>
+                                        <option
+                                            key={format}
+                                            value={format}
+                                            title={localizedFormatDescription(
+                                                wcaFormats?.find(
+                                                    (f) => f.id === format,
+                                                )?.name ?? "",
+                                            )}
+                                        >
                                             {abbreviate(format)}
                                         </option>
                                     ))}
@@ -439,7 +457,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                 <input
                                     className="form-control"
                                     type="number"
-                                    aria-label={`Round ${i + 1} scramble sets`}
+                                    aria-label={`Раунд ${i + 1}: наборы скрамблов`}
                                     value={wcifRounds[i].scrambleSetCount}
                                     onChange={(evt) =>
                                         handleGeneralRoundChange(
@@ -461,7 +479,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                 <input
                                     className="form-control"
                                     type="number"
-                                    aria-label={`Round ${i + 1} copies`}
+                                    aria-label={`Раунд ${i + 1}: копии`}
                                     value={copies}
                                     onChange={(evt) =>
                                         handleNumberOfCopiesChange(
@@ -515,7 +533,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
     return (
         <table
             className="table table-sm shadow rounded overflow-hidden"
-            aria-label={wcaEvent.name}
+            aria-label={localizedEventName(wcaEvent.id, wcaEvent.name)}
         >
             <thead>
                 <tr
@@ -529,11 +547,16 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                     <th scope="col" className="align-middle secondColumn">
                         <span
                             className={`cubing-icon event-${wcaEvent.id}`}
-                            title={wcaEvent.name}
+                            title={localizedEventName(
+                                wcaEvent.id,
+                                wcaEvent.name,
+                            )}
                         />
                     </th>
                     <th className="align-middle lastTwoColumns" scope="col">
-                        <h5 className="fw-bold">{wcaEvent.name}</h5>
+                        <h5 className="fw-bold">
+                            {localizedEventName(wcaEvent.id, wcaEvent.name)}
+                        </h5>
                         {maybeShowProgressBar()}
                     </th>
                     <th className="lastTwoColumns" scope="col">
@@ -553,8 +576,8 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                                                     height={200}
                                                 />
                                                 <p>
-                                                    (click small preview to
-                                                    edit)
+                                                    (нажмите на маленькое
+                                                    превью, чтобы изменить)
                                                 </p>
                                             </Tooltip>
                                         }
@@ -580,7 +603,7 @@ const EventPicker = ({ wcaEvent, wcifEvent }: EventPickerProps) => {
                             className="form-label"
                             htmlFor={`${wcaEvent.id}-rounds`}
                         >
-                            Rounds
+                            Раунды
                         </label>
                         <select
                             id={`${wcaEvent.id}-rounds`}
